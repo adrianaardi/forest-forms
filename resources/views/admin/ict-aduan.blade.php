@@ -159,7 +159,7 @@
 
                 <div class="detail-row">
                     <div class="detail-field"><label>Bahagian / Unit</label><p id="d-bahagian"></p></div>
-                    <div class="detail-field"><label>Wilayah</label><p id="d-wilayah"></p></div>
+                    <div class="detail-field"><label>Pejabat</label><p id="d-wilayah"></p></div>
                 </div>
 
                 <div class="detail-row">

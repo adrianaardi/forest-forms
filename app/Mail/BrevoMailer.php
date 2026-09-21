@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class BrevoMailer
 {
-    public static function send(string $to, string $toName, string $subject, string $htmlContent): bool
+    public static function send(string $to, string $toName, string $subject, string $htmlContent, array $attachments = []): bool
     {
         $apiKey = (string) config('services.brevo.key');
 
@@ -17,11 +17,7 @@ class BrevoMailer
         }
 
         try {
-            $response = Http::withHeaders([
-                'api-key' => $apiKey,
-                'Content-Type' => 'application/json',
-                'accept' => 'application/json',
-            ])->post('https://api.brevo.com/v3/smtp/email', [
+            $payload = [
                 'sender' => [
                     'name' => config('mail.from.name'),
                     'email' => config('mail.from.address'),
@@ -31,7 +27,17 @@ class BrevoMailer
                 ],
                 'subject' => $subject,
                 'htmlContent' => $htmlContent,
-            ]);
+            ];
+
+            if (!empty($attachments)) {
+                $payload['attachment'] = $attachments;
+            }
+
+            $response = Http::withHeaders([
+                'api-key' => $apiKey,
+                'Content-Type' => 'application/json',
+                'accept' => 'application/json',
+            ])->post('https://api.brevo.com/v3/smtp/email', $payload);
 
             if ($response->successful()) {
                 return true;

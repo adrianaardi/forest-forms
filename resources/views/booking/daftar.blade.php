@@ -65,9 +65,9 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>Wilayah <span class="required">*</span></label>
+                    <label>Pejabat <span class="required">*</span></label>
                     <select name="wilayah_id" required>
-                        <option value="">-- Pilih Wilayah --</option>
+                        <option value="">-- Pilih Pejabat --</option>
                         @foreach($wilayahs as $w)
                             <option value="{{ $w->id }}" {{ old('wilayah_id') == $w->id ? 'selected' : '' }}>
                                 {{ $w->nama_wilayah }}

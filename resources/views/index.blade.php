@@ -26,7 +26,7 @@
     <div class="hero-search">
         <form method="POST" action="/semak-tiket">
             @csrf
-            <label>Masukkan No. Rujukan anda untuk semak status</label>
+            <label>Masukkan No. Rujukan anda untuk semak status untuk permohonan anda:</label>
             <div class="hero-search-row">
                 <input type="text" name="no_tiket"
                     value="{{ old('no_tiket', $tiket ?? '') }}"
@@ -48,7 +48,7 @@
             <span class="card-link">Hantar Aduan →</span>
         </a>
 
-        <a href="/forms/portal-upload" class="card disabled">
+        <a href="/forms/portal-upload" class="card">
             <div class="card-icon icon-upload">📂</div>
             <h3>Aplikasi Pengurusan Laman Web</h3>
             <p>Permudahkan proses pengemaskinian maklumat jabatan dengan menghantar permohonan muat naik kandungan ke portal rasmi.</p>
@@ -69,14 +69,14 @@
             <span class="card-link">Lihat Pergerakan →</span>
         </a>
 
-        <a href="/forms/kelulusan-perjalanan" class="card disabled">
+        <a href="/forms/kelulusan-perjalanan" class="card">
             <div class="card-icon icon-track">🛫</div>
             <h3>Aplikasi Kelulusan Perjalanan Pegawai</h3>
             <p>Permohonan perjalanan rasmi pegawai jabatan secara digital untuk kelulusan dan pemantauan perjalanan yang lebih efisien.</p>
             <span class="card-link">Hantar Permohonan →</span>
         </a>
 
-        <a href="{{ route('booking.kursus.index') }}" class="card disabled">
+        <a href="{{ route('kursus.index') }}" class="card">
             <div class="card-icon icon-track">📚</div>
             <h3>Katalog Kursus di Jabatan Hutan Sarawak</h3>
             <p>Senarai kursus yang ditawarkan oleh Jabatan Hutan Sarawak untuk pembangunan profesional pegawai jabatan.</p>
@@ -165,13 +165,13 @@
                                 $statusLabel = 'Diluluskan';
                                 $statusClass = 'badge-done';
                             } elseif (($result->hod_status ?? null) === 'Tidak diluluskan' || $result->status === 'Tidak diluluskan') {
-                                $statusLabel = 'Tidak diluluskan Pengarah';
+                                $statusLabel = 'Tidak diluluskan';
                                 $statusClass = 'badge-warning';
                             } elseif (($result->supervisor_status ?? null) === 'Tidak disokong' || $result->status === 'Tidak disokong') {
                                 $statusLabel = 'Tidak disokong Penyelia';
                                 $statusClass = 'badge-warning';
-                            } elseif (($result->supervisor_status ?? null) === 'Disokong' || $result->status === 'Menunggu Pengarah') {
-                                $statusLabel = 'Menunggu Pengarah';
+                            } elseif (($result->supervisor_status ?? null) === 'Disokong' || $result->status === 'Menunggu kelulusan') {
+                                $statusLabel = 'Menunggu kelulusan';
                                 $statusClass = 'badge-progress';
                             }
                         @endphp

@@ -18,54 +18,6 @@
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
-        <div class="form-card" data-role="supervisor">
-            <div class="form-card-header">
-                <h2>Senarai Supervisor</h2>
-                <p>Cari emel pengguna sedia ada dan tambah ke senarai supervisor.</p>
-            </div>
-            <div class="form-section">
-                <div class="search-add-wrap">
-                    <input type="text" class="form-input role-search" data-role="supervisor" placeholder="Cari emel supervisor..." autocomplete="off">
-                    <div class="search-dropdown" id="search-supervisor" style="display:none;"></div>
-                </div>
-            </div>
-            <div class="form-section">
-                <div class="table-wrap">
-                    <table class="app-table">
-                        <thead>
-                            <tr>
-                                <th>Nama</th>
-                                <th>Emel</th>
-                                <th>Bahagian</th>
-                                <th>Jawatan</th>
-                                <th>Tindakan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @forelse($supervisors as $user)
-                            <tr>
-                                <td>{{ $user->name }}</td>
-                                <td>{{ $user->email }}</td>
-                                <td>{{ $user->bahagian ?? '-' }}</td>
-                                <td>{{ $user->jawatan ?? '-' }}</td>
-                                <td>
-                                    <form method="POST" action="{{ route('admin.kelulusan.remove') }}" onsubmit="return confirm('Buang {{ $user->email }} dari senarai Supervisor?');">
-                                        @csrf
-                                        <input type="hidden" name="user_id" value="{{ $user->id }}">
-                                        <input type="hidden" name="role" value="supervisor">
-                                        <button type="submit" class="table-btn table-btn-danger">Buang</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" class="table-empty">Belum ada supervisor ditetapkan.</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
         <div class="form-card" data-role="hod">
             <div class="form-card-header">
                 <h2>Senarai Head of Department (HOD)</h2>

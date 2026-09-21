@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Semakan HOD Kelulusan Perjalanan</title>
+	<title>Semakan Kelulusan Perjalanan</title>
 	<link rel="stylesheet" href="{{ asset('style.css') }}">
 	<link rel="icon" href="{{ asset('images/logo-icon.png')}}">
 </head>
@@ -22,7 +22,7 @@
 		<div class="alert alert-error">{{ $message }}</div>
 	@enderror
 
-	<p class="page-heading">Senarai borang yang telah disokong oleh penyelia untuk semakan HOD.</p>
+	<p class="page-heading">Senarai borang yang telah disokong oleh penyelia untuk semakan anda.</p>
 
 	<div class="table-card">
 		<div class="table-wrap">
@@ -52,7 +52,7 @@
 							@elseif($item->status === 'Tidak diluluskan')
 								<span class="badge badge-warning">Tidak diluluskan</span>
 							@else
-								<span class="badge badge-pending">Menunggu HOD</span>
+								<span class="badge badge-pending">Menunggu Pengarah</span>
 							@endif
 						</td>
 						<td>
@@ -63,7 +63,7 @@
 					</tr>
 				@empty
 					<tr>
-						<td colspan="8" class="table-empty">Tiada borang untuk semakan HOD.</td>
+						<td colspan="8" class="table-empty">Tiada borang untuk semakan Pen.</td>
 					</tr>
 				@endforelse
 			</table>
@@ -76,30 +76,34 @@
 <div class="ticket-modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
 	<div class="ticket-modal ticket-modal-wide">
 		<div class="ticket-modal-header">
-			<h3>Semakan HOD Borang Kelulusan Perjalanan</h3>
+			<h3>Semakan Borang Kelulusan Perjalanan</h3>
 			<button class="ticket-modal-close" type="button" onclick="closeModal()">&times;</button>
 		</div>
 
 		<div class="ticket-modal-body">
+
 			<div class="detail-group">
-				<div class="detail-section-label">Maklumat Pemohon</div>
-				<div class="detail-row">
-					<div class="detail-field"><label>No. Rujukan</label><p id="h-no-tiket"></p></div>
-					<div class="detail-field"><label>Tarikh Hantar</label><p id="h-tarikh-hantar"></p></div>
-				</div>
-				<div class="detail-row">
-					<div class="detail-field"><label>Nama Pegawai</label><p id="h-nama"></p></div>
-					<div class="detail-field"><label>Jawatan dan Gred</label><p id="h-jawatan"></p></div>
-				</div>
-				<div class="detail-row">
-					<div class="detail-field"><label>Bahagian / Unit</label><p id="h-bahagian"></p></div>
-					<div class="detail-field"><label>No. Telefon</label><p id="h-telefon"></p></div>
-				</div>
-				<div class="detail-row">
-					<div class="detail-field"><label>Emel</label><p id="h-emel"></p></div>
-					<div class="detail-field"><label>Tarikh Perjalanan</label><p id="h-tarikh-perjalanan"></p></div>
-				</div>
-			</div>
+                <div class="detail-section-label">Maklumat Pemohon:</div>
+                <div class="detail-row">
+                    <div class="detail-field"><label>Nama Pegawai</label><p id="h-nama"></p></div>
+                    <div class="detail-field"><label>No. Rujukan</label><p id="h-no-tiket"></p></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-field"><label>Jawatan dan Gred</label><p id="h-jawatan"></p></div>
+                    <div class="detail-field"><label>Tarikh Perjalanan</label><p id="h-tarikh-perjalanan"></p></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-field"><label>Bahagian / Unit</label><p id="h-bahagian"></p></div>
+                    <div class="detail-field"><label>Tarikh Kembali</label><p id="h-tarikh-kembali"></p></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-field"><label>No. Telefon</label><p id="h-telefon"></p></div>
+                    <div class="detail-field"><label>Tarikh Hantar</label><p id="h-tarikh-hantar"></p></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-field"><label>Emel</label><p id="h-emel"></p></div>
+                </div>
+            </div>
 
 			<div class="detail-group">
 				<div class="detail-section-label">Butiran Perjalanan</div>
@@ -117,7 +121,9 @@
 				</div>
 				<div class="detail-field detail-field-spaced">
 					<label>Sijil Digital Pemohon</label>
-					<div id="h-user-signature"></div>
+					<div style="text-align: center; font-size: 0.8rem; font-style: italic; padding-top: 4ch;">
+                        Borang ini telah ditandatangani secara digital oleh pemohon.
+                    </div>
 				</div>
 			</div>
 
@@ -127,20 +133,30 @@
 					<div class="detail-field"><label>Status Penyelia</label><div id="h-supervisor-status" class="status-display"></div></div>
 					<div class="detail-field"><label>Tarikh Semakan Penyelia</label><p id="h-supervisor-reviewed-at">-</p></div>
 				</div>
+				<div class="detail-row">
+					<div class="detail-field"><label>Catatan B210</label><p id="h-supervisor-b210">-</p></div>
+					<div class="detail-field"><label>Catatan P17</label><p id="h-supervisor-p17">-</p></div>
+				</div>
+				<div class="detail-field detail-field-spaced">
+					<label>Catatan L</label>
+					<p id="h-supervisor-l">-</p>
+				</div>
 				<div class="detail-field detail-field-spaced">
 					<label>Sijil Digital Penyelia</label>
-					<div id="h-supervisor-signature"></div>
+					<div style="text-align: center; font-size: 0.8rem; font-style: italic; padding-top: 4ch;">
+						Borang ini telah ditandatangani secara digital oleh penyelia.
+					</div>
 				</div>
 			</div>
 
 			<div class="detail-group">
-				<div class="detail-section-label">Semakan HOD</div>
+				<div class="detail-section-label">Semakan</div>
 				<div class="detail-row">
-					<div class="detail-field"><label>Status HOD</label><div id="h-status" class="status-display"></div></div>
-					<div class="detail-field"><label>Tarikh Semakan HOD</label><p id="h-reviewed-at">-</p></div>
+					<div class="detail-field"><label>Status</label><div id="h-status" class="status-display"></div></div>
+					<div class="detail-field"><label>Tarikh Semakan</label><p id="h-reviewed-at">-</p></div>
 				</div>
 				<div class="detail-field detail-field-spaced">
-					<label>Catatan HOD</label>
+					<label>Catatan</label>
 					<p id="h-catatan" class="text-pre-wrap">-</p>
 				</div>
 				<div id="hodDecisionWrap" class="detail-group">
@@ -160,13 +176,13 @@
 			</div>
 
 			<div class="detail-group">
-				<div class="detail-section-label">Sijil HOD Semasa</div>
+				<div class="detail-section-label">Sijil Semasa</div>
 				@if($currentUserSignature)
-					<div class="digital-cert-box">
-						<img src="{{ asset('storage/' . $currentUserSignature) }}" alt="Sijil digital {{ $currentUserName }}" class="digital-cert-image">
-					</div>
+					<div style="text-align: center; font-size: 0.8rem; font-style: italic; padding-top: 4ch;">
+                        Borang ini sudah ditandatangani secara digital.
+                    </div>
 				@else
-					<div class="alert alert-error">Sijil digital HOD tidak dijumpai.</div>
+					<div class="alert alert-error">Sijil digital tidak dijumpai.</div>
 				@endif
 			</div>
 		</div>
@@ -188,10 +204,15 @@ function openModal(id) {
 	document.getElementById('h-telefon').textContent = item.telefon || '-';
 	document.getElementById('h-emel').textContent = item.emel || '-';
 	document.getElementById('h-tarikh-perjalanan').textContent = item.tarikh_perjalanan;
+	document.getElementById('h-tarikh-kembali').textContent = item.tarikh_kembali;
 	document.getElementById('h-pegawai').textContent = item.pegawai_turut_serta.length ? item.pegawai_turut_serta.join('\n') : '-';
 	document.getElementById('h-destinasi').textContent = item.destinasi_perjalanan;
 	document.getElementById('h-jenis').textContent = item.jenis_kenderaan;
 	document.getElementById('h-supervisor-reviewed-at').textContent = item.supervisor_reviewed_at;
+	document.getElementById('h-supervisor-reviewed-at').textContent = item.supervisor_reviewed_at;
+	document.getElementById('h-supervisor-b210').textContent = item.supervisor_catatan_b210 || '-';
+	document.getElementById('h-supervisor-p17').textContent = item.supervisor_catatan_p17 || '-';
+	document.getElementById('h-supervisor-l').textContent = item.supervisor_catatan_l || '-';
 	document.getElementById('h-reviewed-at').textContent = item.hod_reviewed_at;
 
 	const supervisorStatus = item.supervisor_status || 'Disokong';
@@ -199,24 +220,16 @@ function openModal(id) {
 		? '<span class="badge badge-done">Disokong</span>'
 		: '<span class="badge badge-warning">Tidak disokong</span>';
 
-	const finalStatus = item.hod_status || item.status || 'Menunggu HOD';
+
+	const finalStatus = item.hod_status || item.status || 'Menunggu Pengarah';
 	document.getElementById('h-status').innerHTML = finalStatus === 'Diluluskan'
 		? '<span class="badge badge-done">Diluluskan</span>'
 		: finalStatus === 'Tidak diluluskan'
 			? '<span class="badge badge-warning">Tidak diluluskan</span>'
-			: '<span class="badge badge-pending">Menunggu HOD</span>';
+			: '<span class="badge badge-pending">Menunggu Pengarah</span>';
 
 	document.getElementById('h-catatan').textContent = item.hod_catatan || '-';
 
-	const supervisorSig = document.getElementById('h-supervisor-signature');
-	supervisorSig.innerHTML = item.supervisor_signature_path
-		? '<div class="digital-cert-box"><img src="/storage/' + item.supervisor_signature_path + '" alt="Sijil digital penyelia" class="digital-cert-image"></div>'
-		: '<div class="alert alert-error">Tiada sijil digital penyelia ditemui.</div>';
-
-	const userSig = document.getElementById('h-user-signature');
-	userSig.innerHTML = item.signature_path
-		? '<div class="digital-cert-box"><img src="/storage/' + item.signature_path + '" alt="Sijil digital pemohon" class="digital-cert-image"></div>'
-		: '<div class="alert alert-error">Tiada sijil digital pemohon ditemui.</div>';
 
 	const attachmentWrap = document.getElementById('h-lampiran');
 	attachmentWrap.innerHTML = '';
@@ -239,7 +252,7 @@ function openModal(id) {
 	document.getElementById('hod-keputusan').value = '';
 	document.getElementById('hod-catatan').value = item.hod_catatan || '';
 
-	document.getElementById('hodDecisionWrap').style.display = finalStatus === 'Menunggu HOD' ? 'block' : 'none';
+	document.getElementById('hodDecisionWrap').style.display = finalStatus === 'Menunggu Pengarah' ? 'block' : 'none';
 
 	document.getElementById('modalOverlay').classList.add('active');
 }

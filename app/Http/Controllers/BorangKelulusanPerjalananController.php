@@ -7,6 +7,7 @@ use App\Models\BorangKelulusanPerjalanan;
 use App\Models\BookingUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class BorangKelulusanPerjalananController extends Controller
 {
@@ -69,33 +70,47 @@ class BorangKelulusanPerjalananController extends Controller
             'pegawai_turut_serta.*' => 'nullable|string|max:255',
             'destinasi_perjalanan' => 'required|string|max:255',
             'tarikh_perjalanan' => 'required|date',
+            'tarikh_kembali' => 'required|date|after_or_equal:tarikh_perjalanan',
             'jenis_kenderaan' => 'required|in:kenderaan_sendiri,penerbangan_selain_air_borneo',
-            'sebab_kenderaan_sendiri' => 'nullable|in:Tiada kemudahan kenderaan rasmi jabatan,Tiada perkhidmatan terus kapal terbang/lain pengangkutan,Memohon tambang gantian (jarak melebihi 240km),Lain-lain',
+            
+            // Validate arrays for multi-checkbox selection
+            'sebab_kenderaan_sendiri' => 'nullable|array',
+            'sebab_kenderaan_sendiri.*' => 'in:Tiada kemudahan kenderaan rasmi jabatan,Tiada perkhidmatan terus kapal terbang/lain pengangkutan,Memohon tambang gantian (jarak melebihi 240km),Lain-lain',
             'sebab_kenderaan_sendiri_lain' => 'nullable|string|max:255',
-            'sebab_penerbangan_lain' => 'nullable|in:Tiada Tempat Duduk,Jadual Tidak Sesuai,Kecemasan,Destinasi Tidak Disediakan,Lain-lain',
+            
+            'sebab_penerbangan_lain' => 'nullable|array',
+            'sebab_penerbangan_lain.*' => 'in:Tiada Tempat Duduk,Jadual Tidak Sesuai,Kecemasan,Destinasi Tidak Disediakan,Lain-lain',
             'sebab_penerbangan_lain_lain' => 'nullable|string|max:255',
-            'dokumen_sokongan' => 'nullable|file|max:5120|mimes:pdf,png,jpg,jpeg',
+            
+            'dokumen_sokongan' => 'nullable|array|max:5',
+            'dokumen_sokongan.*' => 'file|max:5120|mimes:pdf,png,jpg,jpeg',
         ]);
 
-        if ($validated['jenis_kenderaan'] === 'kenderaan_sendiri' && !$request->filled('sebab_kenderaan_sendiri')) {
+        // --- 2. UPDATED CUSTOM VALIDATION CHECKS ---
+        
+        // Ensure at least 1 reason is checked when Kenderaan Sendiri is selected
+        if ($validated['jenis_kenderaan'] === 'kenderaan_sendiri' && empty($validated['sebab_kenderaan_sendiri'])) {
             return back()
-                ->withErrors(['sebab_kenderaan_sendiri' => 'Sila pilih sebab untuk kenderaan sendiri.'])
+                ->withErrors(['sebab_kenderaan_sendiri' => 'Sila pilih setidak-tidaknya satu sebab untuk kenderaan sendiri.'])
                 ->withInput();
         }
 
-        if ($validated['jenis_kenderaan'] === 'penerbangan_selain_air_borneo' && !$request->filled('sebab_penerbangan_lain')) {
+        if ($validated['jenis_kenderaan'] === 'penerbangan_selain_air_borneo' && empty($validated['sebab_penerbangan_lain'])) {
             return back()
-                ->withErrors(['sebab_penerbangan_lain' => 'Sila pilih sebab untuk penerbangan selain Air Borneo.'])
+                ->withErrors(['sebab_penerbangan_lain' => 'Sila pilih setidak-tidaknya satu sebab untuk penerbangan selain Air Borneo.'])
                 ->withInput();
         }
 
-        if ($request->input('sebab_kenderaan_sendiri') === 'Lain-lain' && !$request->filled('sebab_kenderaan_sendiri_lain')) {
+        // Check if "Lain-lain" is checked in array, require text input
+        $sebabKenderaanArr = $validated['sebab_kenderaan_sendiri'] ?? [];
+        if (in_array('Lain-lain', $sebabKenderaanArr) && !$request->filled('sebab_kenderaan_sendiri_lain')) {
             return back()
                 ->withErrors(['sebab_kenderaan_sendiri_lain' => 'Sila nyatakan sebab lain untuk kenderaan sendiri.'])
                 ->withInput();
         }
 
-        if ($request->input('sebab_penerbangan_lain') === 'Lain-lain' && !$request->filled('sebab_penerbangan_lain_lain')) {
+        $sebabPenerbanganArr = $validated['sebab_penerbangan_lain'] ?? [];
+        if (in_array('Lain-lain', $sebabPenerbanganArr) && !$request->filled('sebab_penerbangan_lain_lain')) {
             return back()
                 ->withErrors(['sebab_penerbangan_lain_lain' => 'Sila nyatakan sebab lain untuk penerbangan selain Air Borneo.'])
                 ->withInput();
@@ -109,25 +124,33 @@ class BorangKelulusanPerjalananController extends Controller
 
         $attachments = null;
         if ($request->hasFile('dokumen_sokongan')) {
-            $path = $request->file('dokumen_sokongan')->store('kelulusan-perjalanan', 'public');
-            $attachments = [$path];
+            $attachments = collect($request->file('dokumen_sokongan'))
+                ->filter()
+                ->map(fn ($file) => $file->store('kelulusan-perjalanan', 'public'))
+                ->values()
+                ->all();
         }
 
+        // --- 3. UPDATED STRING FORMATTING FOR MULTIPLE SELECTIONS ---
         $jenisPermohonan = '';
         if ($validated['jenis_kenderaan'] === 'kenderaan_sendiri') {
-            $sebab = $request->input('sebab_kenderaan_sendiri');
-            if ($sebab === 'Lain-lain') {
-                $sebab = 'Lain-lain: ' . $request->input('sebab_kenderaan_sendiri_lain');
-            }
-            $jenisPermohonan = 'Kenderaan Sendiri (' . $sebab . ')';
+            $formattedReasons = array_map(function ($sebab) use ($request) {
+                return $sebab === 'Lain-lain' 
+                    ? 'Lain-lain: ' . $request->input('sebab_kenderaan_sendiri_lain')
+                    : $sebab;
+            }, $sebabKenderaanArr);
+
+            $jenisPermohonan = 'Kenderaan Sendiri (' . implode(', ', $formattedReasons) . ')';
         }
 
         if ($validated['jenis_kenderaan'] === 'penerbangan_selain_air_borneo') {
-            $sebab = $request->input('sebab_penerbangan_lain');
-            if ($sebab === 'Lain-lain') {
-                $sebab = 'Lain-lain: ' . $request->input('sebab_penerbangan_lain_lain');
-            }
-            $jenisPermohonan = 'Penerbangan Selain Air Borneo (' . $sebab . ')';
+            $formattedReasons = array_map(function ($sebab) use ($request) {
+                return $sebab === 'Lain-lain' 
+                    ? 'Lain-lain: ' . $request->input('sebab_penerbangan_lain_lain')
+                    : $sebab;
+            }, $sebabPenerbanganArr);
+
+            $jenisPermohonan = 'Penerbangan Selain Air Borneo (' . implode(', ', $formattedReasons) . ')';
         }
 
         $borang = BorangKelulusanPerjalanan::create([
@@ -139,6 +162,7 @@ class BorangKelulusanPerjalananController extends Controller
             'pegawai_turut_serta' => $pegawaiTurutSerta,
             'destinasi_perjalanan' => $validated['destinasi_perjalanan'],
             'tarikh_perjalanan' => $validated['tarikh_perjalanan'],
+            'tarikh_kembali' => $validated['tarikh_kembali'],
             'jenis_kenderaan' => $jenisPermohonan,
             'telefon' => $bookingUser->phone,
             'emel' => $bookingUser->email,
@@ -147,10 +171,11 @@ class BorangKelulusanPerjalananController extends Controller
             'status' => 'Pending',
         ]);
 
+        $this->notifyUserConfirmation($borang, $bookingUser);
         $this->notifyAssignedSupervisor($borang, $assignedSupervisor);
 
-        return redirect()->route('kelulusan-perjalanan')
-            ->with('success', 'Borang kelulusan perjalanan telah dihantar. No Tiket: ' . $borang->no_tiket);
+        return redirect('/')
+            ->with('new_tiket', $borang->no_tiket);
     }
 
     public function supervisorIndex()
@@ -214,23 +239,79 @@ class BorangKelulusanPerjalananController extends Controller
 
         $validated = $request->validate([
             'keputusan' => 'required|in:Disokong,Tidak disokong',
+            'forwarded_hod_id' => 'required_if:keputusan,Disokong|nullable|integer|exists:booking_users,id',
+            'catatan_b210' => 'nullable|string|max:255',
+            'catatan_p17' => 'nullable|string|max:255',
+            'catatan_l' => 'nullable|string|max:255',
         ]);
 
-        $status = $validated['keputusan'] === 'Disokong' ? 'Menunggu HOD' : 'Tidak disokong';
+        $forwardedHodId = null;
+
+        if ($validated['keputusan'] === 'Disokong') {
+            $applicant = $borang->bookingUser;
+
+            $forwardedHod = BookingUser::where('id', $validated['forwarded_hod_id'])
+                ->where('is_hod', true)
+                ->first();
+
+            // Guard against a tampered/stale hod id (e.g. wrong wilayah)
+            if (!$forwardedHod || !$applicant || (int) $forwardedHod->wilayah_id !== (int) $applicant->wilayah_id) {
+                return back()
+                    ->withErrors(['forwarded_hod_id' => 'HOD yang dipilih tidak sah untuk wilayah pemohon ini.'])
+                    ->withInput();
+            }
+
+            $forwardedHodId = $forwardedHod->id;
+        }
+
+        $status = $validated['keputusan'] === 'Disokong' ? 'Menunggu Pengarah' : 'Tidak disokong';
 
         $borang->update([
             'status' => $status,
             'supervisor_status' => $validated['keputusan'],
+            'forwarded_hod_id' => $forwardedHodId,
+            'supervisor_catatan_b210' => $validated['catatan_b210'] ?? null,
+            'supervisor_catatan_p17' => $validated['catatan_p17'] ?? null,
+            'supervisor_catatan_l' => $validated['catatan_l'] ?? null,
             'supervisor_user_id' => $user->id,
             'supervisor_signature_path' => $user->signature,
             'supervisor_reviewed_at' => now(),
         ]);
 
-        if ($validated['keputusan'] === 'Disokong') {
-            $this->notifyHods($borang);
+        $this->notifyUserAfterSupervisorReview($borang, $user);
+
+        if ($validated['keputusan'] === 'Disokong' && $forwardedHodId) {
+            $this->notifyHod($borang, $forwardedHodId);
         }
 
         return back()->with('success', 'Keputusan berjaya dihantar.');
+    }
+
+    public function supervisorHods(BorangKelulusanPerjalanan $borang)
+    {
+        $user = Auth::guard('booking_user')->user();
+
+        if (!$user || !$user->is_supervisor) {
+            abort(403);
+        }
+
+        $isAssignedBySubmission = (int) $borang->supervisor_user_id === (int) $user->id;
+        $isLegacyAssigned = (int) optional($borang->bookingUser)->supervisor_id === (int) $user->id;
+        if (!$isAssignedBySubmission && !$isLegacyAssigned) {
+            abort(403);
+        }
+
+        $applicant = $borang->bookingUser;
+        if (!$applicant) {
+            return response()->json([]);
+        }
+
+        $hods = BookingUser::where('is_hod', true)
+            ->where('wilayah_id', $applicant->wilayah_id)
+            ->orderBy('name')
+            ->get(['id', 'name', 'jawatan']);
+
+        return response()->json($hods);
     }
 
     public function hodIndex()
@@ -247,10 +328,7 @@ class BorangKelulusanPerjalananController extends Controller
 
         $borang = BorangKelulusanPerjalanan::with('bookingUser')
             ->where('supervisor_status', 'Disokong')
-            ->whereHas('bookingUser', function ($query) use ($user) {
-                $query->where('wilayah_id', $user->wilayah_id)
-                    ->where('bahagian', $user->bahagian);
-            })
+            ->where('forwarded_hod_id', $user->id)
             ->latest()
             ->get();
 
@@ -280,8 +358,7 @@ class BorangKelulusanPerjalananController extends Controller
             abort(403);
         }
 
-        $applicant = $borang->bookingUser;
-        if (!$this->isSameWilayahAndBahagian($user, $applicant)) {
+        if ((int) $borang->forwarded_hod_id !== (int) $user->id) {
             abort(403);
         }
 
@@ -302,6 +379,8 @@ class BorangKelulusanPerjalananController extends Controller
             'hod_signature_path' => $user->signature,
             'hod_reviewed_at' => now(),
         ]);
+
+        $this->notifyUserAfterHodReview($borang, $user);
 
         if ($validated['keputusan'] === 'Diluluskan') {
             $this->notifyAccountants($borang);
@@ -327,9 +406,6 @@ class BorangKelulusanPerjalananController extends Controller
             ->latest()
             ->get();
 
-        // The printed PDF needs the supervisor's and HOD's name/jawatan for
-        // their signature blocks, which formatBorangForView() doesn't carry.
-        // Bulk-fetch them here rather than N+1 querying per row.
         $reviewerIds = $borang->pluck('supervisor_user_id')
             ->merge($borang->pluck('hod_user_id'))
             ->filter()
@@ -360,33 +436,27 @@ class BorangKelulusanPerjalananController extends Controller
         ]);
     }
 
-    private function notifyHods(BorangKelulusanPerjalanan $borang): void
+    private function notifyHod(BorangKelulusanPerjalanan $borang, int $hodId): void
     {
         $applicant = $borang->bookingUser;
         if (!$applicant) {
             return;
         }
 
-        $hods = BookingUser::where('is_hod', true)
-            ->where('wilayah_id', $applicant->wilayah_id)
-            ->where('bahagian', $applicant->bahagian)
-            ->get();
-
-        foreach ($hods as $hod) {
-            if (!$hod->email) {
-                continue;
-            }
-
-            BrevoMailer::send(
-                $hod->email,
-                $hod->name,
-                'Borang Kelulusan Perjalanan Menunggu Semakan HOD',
-                view('emails.kelulusan-perjalanan-hod', [
-                    'borang' => $borang,
-                    'reviewUrl' => route('kelulusan-flow.hod-view'),
-                ])->render()
-            );
+        $hod = BookingUser::find($hodId);
+        if (!$hod || !$hod->email) {
+            return;
         }
+
+        BrevoMailer::send(
+            $hod->email,
+            $hod->name,
+            'Borang Kelulusan Perjalanan Menunggu Semakan HOD',
+            view('emails.kp-hod', [
+                'borang' => $borang,
+                'applicant' => $applicant,
+            ])->render()
+        );
     }
 
     private function notifyAssignedSupervisor(BorangKelulusanPerjalanan $borang, BookingUser $supervisor): void
@@ -399,21 +469,80 @@ class BorangKelulusanPerjalananController extends Controller
             $supervisor->email,
             $supervisor->name,
             'Borang Kelulusan Perjalanan Menunggu Semakan Penyelia',
-            view('emails.kelulusan-perjalanan-supervisor', [
+            view('emails.kp-supervisor-user', [
                 'borang' => $borang,
-                'reviewUrl' => route('kelulusan-flow.supervisor-view'),
             ])->render()
         );
     }
 
-    private function isSameWilayahAndBahagian(BookingUser $hod, ?BookingUser $applicant): bool
+    private function notifyUserConfirmation(BorangKelulusanPerjalanan $borang, BookingUser $bookingUser): void
+    {
+        if (!$bookingUser->email) {
+            return;
+        }
+
+        BrevoMailer::send(
+            $bookingUser->email,
+            $bookingUser->name,
+            'Pengesahan Hantaran Borang Kelulusan Perjalanan',
+            view('emails.kp-user-confirmation', [
+                'borang' => $borang,
+                'bookingUser' => $bookingUser,
+                'attachmentLinks' => $this->buildAttachmentLinks($borang),
+            ])->render(),
+            $this->buildBrevoAttachments($borang)
+        );
+    }
+
+    private function notifyUserAfterSupervisorReview(BorangKelulusanPerjalanan $borang, BookingUser $supervisor): void
+    {
+        $applicant = $borang->bookingUser;
+        if (!$applicant || !$applicant->email) {
+            return;
+        }
+
+        BrevoMailer::send(
+            $applicant->email,
+            $applicant->name,
+            'Kemaskini Status Penyelia - Borang Kelulusan Perjalanan',
+            view('emails.kp-user-supervisor', [
+                'borang' => $borang,
+                'bookingUser' => $applicant,
+                'supervisor' => $supervisor,
+                'attachmentLinks' => $this->buildAttachmentLinks($borang),
+            ])->render(),
+            $this->buildBrevoAttachments($borang)
+        );
+    }
+
+    private function notifyUserAfterHodReview(BorangKelulusanPerjalanan $borang, BookingUser $hod): void
+    {
+        $applicant = $borang->bookingUser;
+        if (!$applicant || !$applicant->email) {
+            return;
+        }
+
+        BrevoMailer::send(
+            $applicant->email,
+            $applicant->name,
+            'Kemaskini Status Pengarah/Timbalan Pengarah - Borang Kelulusan Perjalanan',
+            view('emails.kp-user-hod', [
+                'borang' => $borang,
+                'bookingUser' => $applicant,
+                'hod' => $hod,
+                'attachmentLinks' => $this->buildAttachmentLinks($borang),
+            ])->render(),
+            $this->buildBrevoAttachments($borang)
+        );
+    }
+
+    private function isSameWilayah(BookingUser $hod, ?BookingUser $applicant): bool
     {
         if (!$applicant) {
             return false;
         }
 
-        return (int) $hod->wilayah_id === (int) $applicant->wilayah_id
-            && (string) $hod->bahagian === (string) $applicant->bahagian;
+        return (int) $hod->wilayah_id === (int) $applicant->wilayah_id;
     }
 
     private function notifyAccountants(BorangKelulusanPerjalanan $borang): void
@@ -429,12 +558,56 @@ class BorangKelulusanPerjalananController extends Controller
                 $accountant->email,
                 $accountant->name,
                 'Borang Kelulusan Perjalanan Diluluskan - Sedia Untuk Cetakan',
-                view('emails.kelulusan-perjalanan-accountant', [
+                view('emails.kp-accountant', [
                     'borang' => $borang,
-                    'reviewUrl' => route('kelulusan-flow.accountant-view'),
                 ])->render()
             );
         }
+    }
+
+    private function buildAttachmentLinks(BorangKelulusanPerjalanan $borang): array
+    {
+        $links = [];
+        foreach (($borang->attachments ?? []) as $path) {
+            if (!is_string($path) || $path === '') {
+                continue;
+            }
+
+            if (!Storage::disk('public')->exists($path)) {
+                continue;
+            }
+
+            $links[] = [
+                'name' => basename($path),
+                'url' => Storage::disk('public')->url($path),
+            ];
+        }
+
+        return $links;
+    }
+
+    private function buildBrevoAttachments(BorangKelulusanPerjalanan $borang): array
+    {
+        $attachments = [];
+
+        foreach (($borang->attachments ?? []) as $path) {
+            if (!is_string($path) || $path === '' || !Storage::disk('public')->exists($path)) {
+                continue;
+            }
+
+            $fullPath = Storage::disk('public')->path($path);
+            $content = @file_get_contents($fullPath);
+            if ($content === false) {
+                continue;
+            }
+
+            $attachments[] = [
+                'name' => basename($path),
+                'content' => base64_encode($content),
+            ];
+        }
+
+        return $attachments;
     }
 
     private function formatBorangForView(BorangKelulusanPerjalanan $item): array
@@ -449,18 +622,22 @@ class BorangKelulusanPerjalananController extends Controller
             'emel' => $item->emel,
             'pegawai_turut_serta' => $item->pegawai_turut_serta ?? [],
             'tarikh_perjalanan' => $item->tarikh_perjalanan ? \Carbon\Carbon::parse($item->tarikh_perjalanan)->format('d/m/Y') : '-',
+            'tarikh_kembali' => $item->tarikh_kembali ? \Carbon\Carbon::parse($item->tarikh_kembali)->format('d/m/Y') : '-',
             'destinasi_perjalanan' => $item->destinasi_perjalanan,
             'jenis_kenderaan' => $item->jenis_kenderaan,
-            'created_at' => \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i'),
+            'created_at' => \Carbon\Carbon::parse($item->created_at)->format('d/m/Y h:i A'),
             'status' => $item->status,
-            'reviewed_at' => $item->reviewed_at ? \Carbon\Carbon::parse($item->reviewed_at)->format('d/m/Y H:i') : '-',
+            'reviewed_at' => $item->reviewed_at ? \Carbon\Carbon::parse($item->reviewed_at)->format('d/m/Y h:i A') : '-',
             'signature_path' => $item->signature_path,
             'supervisor_status' => $item->supervisor_status,
-            'supervisor_reviewed_at' => $item->supervisor_reviewed_at ? \Carbon\Carbon::parse($item->supervisor_reviewed_at)->format('d/m/Y H:i') : '-',
+            'supervisor_catatan_b210' => $item->supervisor_catatan_b210,
+            'supervisor_catatan_p17' => $item->supervisor_catatan_p17,
+            'supervisor_catatan_l' => $item->supervisor_catatan_l,
+            'supervisor_reviewed_at' => $item->supervisor_reviewed_at ? \Carbon\Carbon::parse($item->supervisor_reviewed_at)->format('d/m/Y h:i A') : '-',
             'supervisor_signature_path' => $item->supervisor_signature_path,
             'hod_status' => $item->hod_status,
             'hod_catatan' => $item->hod_catatan,
-            'hod_reviewed_at' => $item->hod_reviewed_at ? \Carbon\Carbon::parse($item->hod_reviewed_at)->format('d/m/Y H:i') : '-',
+            'hod_reviewed_at' => $item->hod_reviewed_at ? \Carbon\Carbon::parse($item->hod_reviewed_at)->format('d/m/Y h:i A') : '-',
             'hod_signature_path' => $item->hod_signature_path,
             'attachments' => $item->attachments ?? [],
         ];

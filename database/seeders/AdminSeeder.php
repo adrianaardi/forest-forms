@@ -12,10 +12,10 @@ class AdminSeeder extends Seeder
     {
         // latest admin user
         User::updateOrCreate(
-            ['email' => 'admin.kelulusanperjalanan@sarawak.gov.my'],
+            ['email' => 'admin.kursus@sarawak.gov.my'],
             [
-                'name'     => 'Admin Kelulusan Perjalanan',
-                'email'    => 'admin.kelulusanperjalanan@sarawak.gov.my',
+                'name'     => 'Admin Kursus',
+                'email'    => 'admin.kursus@sarawak.gov.my',
                 'password' => Hash::make('password123'),
                 'role'     => 'admin',
                 'wilayah_id' => null,

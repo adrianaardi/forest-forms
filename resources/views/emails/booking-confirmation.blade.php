@@ -2,28 +2,11 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <style>
-        body {font-family: "Google Sans Flex", sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
-        .container { max-width: 600px; margin: auto; background:#f7f4f4; border-radius: 10px; overflow: hidden; border: 1px solid #dde8e1; }
-        .header { background: #1a4731; padding: 1.25rem 1.5rem; }
-        .header h1 { color:#f7f4f4; font-size: 16px; margin: 0; }
-        .header p { color: rgba(255,255,255,0.65); font-size: 12px; margin: 4px 0 0; }
-        .body { padding: 1.5rem; }
-        .body p { font-size: 14px; color: #333; line-height: 1.6; margin-bottom: 0.75rem; }
-        .detail-box { background:#ebebeb border: 1px solid #dde8e1; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
-        .detail-row { display: flex; gap: 10px; margin-bottom: 0.5rem; }
-        .detail-label { font-size: 12px; color: #777; width: 140px; flex-shrink: 0; }
-        .detail-value { font-size: 13px; color: #1a1a1a; font-weight: 500; }
-        .cancel-box { background: #fdf0f0; border: 1px solid #f5c1c1; border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1.5rem; }
-        .cancel-box p { font-size: 13px; color: #a32d2d; margin: 0 0 0.75rem; }
-        .btn-cancel { display: inline-block; padding: 10px 20px; background: #a32d2d; color:#f7f4f4; text-decoration: none; border-radius: 6px; font-size: 13px; }
-        .footer { background: #f9fafb; padding: 1rem 1.5rem; font-size: 11px; color: #999; border-top: 1px solid #eee; }
-    </style>
 </head>
 <body>
 <div class="container">
     <div class="header">
-<a href="/" style="color: white; text-decoration: none;"><h1>Jabatan Hutan Sarawak</h1></a>
+    <a href="https://i-fds.net"><h1>Jabatan Hutan Sarawak</h1></a>
         <p> Hub Aplikasi Perkhidmatan Atas Talian</p>
     </div>
     <div class="body">

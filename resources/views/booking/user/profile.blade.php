@@ -11,7 +11,7 @@
 </head>
 <body>
 <x-header />
-<x-navbar :breadcrumbs="[['label' => 'Tempah Bilik Mesyuarat', 'url' => '/booking/calendar'], ['label' => 'Profile Saya']]" />
+<x-navbar :breadcrumbs="[['label' => 'Profile Saya']]" />
 
 <div class="pg-body">
 
@@ -25,7 +25,7 @@
     <div class="form-card" style="margin-bottom:1.5rem;">
         <div class="form-card-header">
             <h2>Profile Saya</h2>
-            <p>Kemaskini maklumat akaun anda.</p>
+            <p>Klik 'Simpan' selepas membuat perubahan.</p>
         </div>
         <form method="POST" action="{{ route('booking.user.profile.update') }}" enctype="multipart/form-data">
             @csrf
@@ -71,9 +71,9 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>Wilayah <span class="required">*</span></label>
+                    <label>Pejabat <span class="required">*</span></label>
                     <select name="wilayah_id" required>
-                        <option value="">-- Pilih Wilayah --</option>
+                        <option value="">-- Pilih Pejabat --</option>
                         @foreach($wilayahs as $w)
                             <option value="{{ $w->id }}" {{ old('wilayah_id', $user->wilayah_id) == $w->id ? 'selected' : '' }}>
                                 {{ $w->nama_wilayah }}
@@ -155,7 +155,7 @@
     <div class="form-card search-card" style="margin-bottom:1.5rem;" data-role="booking-supervisor">
         <div class="form-card-header">
             <h2>Supervisor Saya</h2>
-            <p>Pilih supervisor anda menggunakan carian emel. Seorang supervisor boleh mengurus ramai pengguna.</p>
+            <p>Sila pilih penyelia anda. Penyelia anda secara automatik akan digantikan berdasarkan pilihan anda.</p>
         </div>
         <div class="form-section">
             @error('supervisor')
@@ -186,7 +186,7 @@
                                     <form method="POST" action="{{ route('booking.user.profile.supervisor.remove') }}" onsubmit="return confirm('Buang supervisor semasa?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="table-btn table-btn-danger">Buang</button>
+                                        <button type="submit" class="table-btn table-btn-danger">Padam</button>
                                     </form>
                                 </td>
                             </tr>
@@ -202,33 +202,6 @@
                 <div class="search-dropdown" id="booking-supervisor-dropdown" style="display:none;"></div>
             </div>
 
-            @if($user->supervisees->count() > 0)
-                <div class="table-wrap" style="margin-top:1rem;">
-                    <table class="app-table">
-                        <thead>
-                            <tr>
-                                <th colspan="4">Pengguna Di Bawah Seliaan Anda</th>
-                            </tr>
-                            <tr>
-                                <th>Nama</th>
-                                <th>Emel</th>
-                                <th>Bahagian</th>
-                                <th>Jawatan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($user->supervisees as $supervisee)
-                                <tr>
-                                    <td>{{ $supervisee->name }}</td>
-                                    <td>{{ $supervisee->email }}</td>
-                                    <td>{{ $supervisee->bahagian ?? '-' }}</td>
-                                    <td>{{ $supervisee->jawatan ?? '-' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
         </div>
     </div>
 

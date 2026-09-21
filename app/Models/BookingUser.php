@@ -25,7 +25,9 @@ class BookingUser extends Authenticatable
         'can_book',
         'is_supervisor',
         'is_hod',
+        'is_hod2', 
         'is_accountant',
+        'is_kursusadmin',
         'signature',
         'email_verified_at',
         'email_verification_token',
@@ -35,7 +37,9 @@ class BookingUser extends Authenticatable
         'can_book' => 'boolean',
         'is_supervisor' => 'boolean',
         'is_hod' => 'boolean',
+        'is_hod2' => 'boolean', 
         'is_accountant' => 'boolean',
+        'is_kursusadmin' => 'boolean',
         'email_verified_at' => 'datetime',
     ];
 

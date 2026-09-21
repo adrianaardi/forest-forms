@@ -17,10 +17,11 @@ class BorangKelulusanPerjalanan extends Model
     protected $fillable = [
         'booking_user_id', 'nama', 'jawatan', 'bahagian', 'telefon', 'emel',
         'pegawai_turut_serta',
-        'tarikh_perjalanan', 'destinasi_perjalanan',
+        'tarikh_perjalanan', 'tarikh_kembali', 'destinasi_perjalanan',
         'jenis_kenderaan', 'attachments',
-        'signature_path', 'status', 'reviewed_at',
-        'supervisor_user_id', 'supervisor_signature_path', 'supervisor_status', 'supervisor_reviewed_at',
+        'signature_path', 'status', 'reviewed_at', 'forwarded_hod_id',
+        'supervisor_user_id', 'supervisor_signature_path', 'supervisor_status',
+        'supervisor_catatan_b210', 'supervisor_catatan_p17', 'supervisor_catatan_l', 'supervisor_reviewed_at',
         'hod_user_id', 'hod_signature_path', 'hod_status', 'hod_catatan', 'hod_reviewed_at'
     ];
 
@@ -36,5 +37,11 @@ class BorangKelulusanPerjalanan extends Model
     {
         return $this->belongsTo(BookingUser::class, 'booking_user_id');
     }
+
+        public function forwardedHod()
+    {
+        return $this->belongsTo(BookingUser::class, 'forwarded_hod_id');
+    }
+    
 
 }

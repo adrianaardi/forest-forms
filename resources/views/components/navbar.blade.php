@@ -153,6 +153,14 @@
                         </a>
                     @endif
 
+                    {{-- Kursus Admin --}}
+                    @if($email === 'admin.kursus@sarawak.gov.my')
+                        <div class="nav-dropdown-section">Katalog Kursus</div>
+                        <a href="{{ route('admin.kursus-admin.index') }}">
+                            👤 Urus Unit Training
+                        </a>
+                    @endif
+
                     <div class="nav-dropdown-divider"></div>
 
                     <a href="/admin/profile">✏️ Edit Profile</a>
@@ -208,20 +216,30 @@
                     @if($showSupervisorMenu)
                         <div class="nav-dropdown-divider"></div>
 
-                        <div class="nav-dropdown-section">Supervisor</div>
+                        <div class="nav-dropdown-section">Kelulusan Perjalanan Pegawai</div>
                         <a href="{{ route('kelulusan-flow.supervisor-view') }}">📋 Semak Permohonan</a>
                     @endif
 
                     @if($bookingUser->is_hod)
                         <div class="nav-dropdown-divider"></div>
-                        <div class="nav-dropdown-section">HOD</div>
+                        <div class="nav-dropdown-section">Kelulusan Perjalanan Pegawai</div>
                         <a href="{{ route('kelulusan-flow.hod-view') }}">📋 Semak Permohonan</a>
                     @endif
 
                     @if($bookingUser->is_accountant)
                         <div class="nav-dropdown-divider"></div>
-                        <div class="nav-dropdown-section">Accountant</div>
+                        <div class="nav-dropdown-section">Kelulusan Perjalanan Pegawai</div>
                         <a href="{{ route('kelulusan-flow.accountant-view') }}">📋 Semak Permohonan</a>
+                    @endif
+
+                    <div class="nav-dropdown-divider"></div>
+                    <div class="nav-dropdown-section">Katalog Kursus</div>
+                    <a href="{{ route('kursus.user.dashboard') }}">🏠 Dashboard</a>
+                    @if($bookingUser->is_kursusadmin)
+                    <a href="{{ route('kursus.subadmin.create') }}">➕ Tambah Kursus</a>
+                    @endif
+                    @if($bookingUser->is_supervisor || $bookingUser->is_hod ||$bookingUser->is_hod2)
+                    <a href="{{ route('kursus.sahkan-permohonan.index') }}">🎓 Sahkan Permohonan</a>
                     @endif
 
                     <div class="nav-dropdown-divider"></div>
@@ -240,7 +258,6 @@
 {{-- Login modal --}}
 @include('booking._login-modal')
 
-{{-- JS to handle Click Toggle and Click-Outside behavior --}}
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const dropdownWraps = document.querySelectorAll('.nav-dropdown-wrap');

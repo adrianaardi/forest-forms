@@ -95,9 +95,9 @@
 
                     <!-- WILAYAH -->
                     <div class="field">
-                    <label>Wilayah</label>
+                    <label>Pejabat</label>
                     <select name="wilayah_id" required>
-                        <option value="">-- Pilih Wilayah --</option>
+                        <option value="">-- Pilih Pejabat --</option>
                         @foreach($wilayahs as $wilayah)
                             <option value="{{ $wilayah->id }}">
                                 {{ $wilayah->nama_wilayah }}
