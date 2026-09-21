@@ -48,7 +48,7 @@
             <span class="card-link">Hantar Aduan →</span>
         </a>
 
-        <a href="/forms/portal-upload" class="card">
+        <a href="/forms/portal-upload" class="card disabled">
             <div class="card-icon icon-upload">📂</div>
             <h3>Aplikasi Pengurusan Laman Web</h3>
             <p>Permudahkan proses pengemaskinian maklumat jabatan dengan menghantar permohonan muat naik kandungan ke portal rasmi.</p>
@@ -119,6 +119,28 @@
                             <p>{{ \Carbon\Carbon::parse($result->tarikh_aduan)->format('d/m/Y') }}</p>
                         </div>
                     </div>
+                @elseif($type === 'kp')
+                    <div class="ticket-field-row">
+                        <div class="ticket-field">
+                            <label>Destinasi Perjalanan</label>
+                            <p>{{ $result->destinasi_perjalanan }}</p>
+                        </div>
+                        <div class="ticket-field">
+                            <label>Tarikh Perjalanan</label>
+                            <p>{{ \Carbon\Carbon::parse($result->tarikh_perjalanan)->format('d/m/Y') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="ticket-field-row">
+                        <div class="ticket-field">
+                            <label>Tarikh Kembali</label>
+                            <p>{{ \Carbon\Carbon::parse($result->tarikh_kembali)->format('d/m/Y') }}</p>
+                        </div>
+                        <div class="ticket-field">
+                            <label>Tarikh Hantar</label>
+                            <p>{{ \Carbon\Carbon::parse($result->created_at)->format('d/m/Y') }}</p>
+                        </div>
+                    </div>
                 @else
                     <div class="ticket-field-row">
                         <div class="ticket-field">
@@ -134,8 +156,28 @@
 
                 <div class="ticket-field">
                     <label>Status</label>
+                    @if($type === 'kp')
+                        @php
+                            $statusLabel = 'Menunggu Supervisor';
+                            $statusClass = 'badge-pending';
+
+                            if (($result->hod_status ?? null) === 'Diluluskan' || $result->status === 'Diluluskan') {
+                                $statusLabel = 'Diluluskan';
+                                $statusClass = 'badge-done';
+                            } elseif (($result->hod_status ?? null) === 'Tidak diluluskan' || $result->status === 'Tidak diluluskan') {
+                                $statusLabel = 'Tidak diluluskan Pengarah';
+                                $statusClass = 'badge-warning';
+                            } elseif (($result->supervisor_status ?? null) === 'Tidak disokong' || $result->status === 'Tidak disokong') {
+                                $statusLabel = 'Tidak disokong Penyelia';
+                                $statusClass = 'badge-warning';
+                            } elseif (($result->supervisor_status ?? null) === 'Disokong' || $result->status === 'Menunggu Pengarah') {
+                                $statusLabel = 'Menunggu Pengarah';
+                                $statusClass = 'badge-progress';
+                            }
+                        @endphp
+                        <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
                     @php $status = $result->status; @endphp
-                    @if(in_array($status, ['Belum Selesai', 'Pending']))
+                    @elseif(in_array($status, ['Belum Selesai', 'Pending']))
                         <span class="badge badge-pending">{{ $status }}</span>
                     @elseif(in_array($status, ['Dalam Tindakan', 'Dalam Semakan']))
                         <span class="badge badge-progress">{{ $status }}</span>
