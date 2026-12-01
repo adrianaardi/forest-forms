@@ -141,6 +141,21 @@
                     </div>
                 </div>
 
+                <!-- CPU DETAILS (shown only when CPU is selected) -->
+                <div id="cpu-box" class="hidden-alt-box">
+                    <div class="field-row">
+                        <div class="field">
+                            <label>No. Siri <span class="required-mark">*</span></label>
+                            <input type="text" name="no_siri" id="no_siri" value="{{ old('no_siri') }}" placeholder="Cth: SPC02U8T3">
+                        </div>
+
+                        <div class="field">
+                            <label>Jenama <span class="required-mark">*</span></label>
+                            <input type="text" name="jenama" id="jenama" value="{{ old('jenama') }}" placeholder="Cth: Dell">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="field">
                     <label>Keterangan Kerosakan</label>
                     <textarea name="keterangan_kerosakan" rows="4" placeholder="Huraikan masalah dengan lebih lanjut...">{{ old('keterangan_kerosakan') }}</textarea>
@@ -188,6 +203,12 @@
 function toggleLain() {
     var v = document.getElementById('kategori').value;
     document.getElementById('lain-box').classList.toggle('is-visible', v === 'lain');
+
+    // CPU: show and require serial number + brand
+    var isCpu = v === 'CPU';
+    document.getElementById('cpu-box').classList.toggle('is-visible', isCpu);
+    document.getElementById('no_siri').required = isCpu;
+    document.getElementById('jenama').required = isCpu;
 }
 
 function toggleBahagianLain() {

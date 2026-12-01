@@ -19,7 +19,7 @@ class BorangAduanKerosakan extends Model
     protected $fillable = [
         'nama', 'jawatan', 'bahagian', 'wilayah', 'wilayah_id', 'telefon', 'emel',
         'tarikh_aduan', 'masa_aduan',
-        'kategori_masalah', 'masalah_lain',
+        'kategori_masalah', 'masalah_lain', 'no_siri', 'jenama',
         'keterangan_kerosakan', 'status', 'attachments'
     ];
 

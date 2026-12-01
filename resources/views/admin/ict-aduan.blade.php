@@ -107,6 +107,8 @@
                                 data-masa="{{ $item->masa_aduan }}"
                                 data-kategori="{{ $item->kategori_masalah }}"
                                 data-lain="{{ $item->masalah_lain ?? '-' }}"
+                                data-no_siri="{{ $item->no_siri ?? '-' }}"
+                                data-jenama="{{ $item->jenama ?? '-' }}"
                                 data-keterangan="{{ $item->keterangan_kerosakan ?? '-' }}"
                                 data-status="{{ $item->status }}"
                                 data-nama_syarikat="{{ $item->nama_syarikat ?? '' }}"
@@ -179,6 +181,11 @@
                 <div class="detail-row">
                     <div class="detail-field"><label>Kategori Masalah</label><p id="d-kategori"></p></div>
                     <div class="detail-field"><label>Masalah Lain-lain</label><p id="d-lain"></p></div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-field"><label>No. Siri</label><p id="d-no_siri"></p></div>
+                    <div class="detail-field"><label>Jenama</label><p id="d-jenama"></p></div>
                 </div>
 
                 <div class="detail-field detail-field-spaced">
@@ -300,6 +307,8 @@ function openModalFromButton(btn) {
     document.getElementById('d-masa').textContent = btn.dataset.masa;
     document.getElementById('d-kategori').textContent = btn.dataset.kategori;
     document.getElementById('d-lain').textContent = btn.dataset.lain;
+    document.getElementById('d-no_siri').textContent = btn.dataset.no_siri;
+    document.getElementById('d-jenama').textContent = btn.dataset.jenama;
     document.getElementById('d-keterangan').textContent = btn.dataset.keterangan;
 
     // SET FORM ACTION + ID
