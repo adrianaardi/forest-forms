@@ -16,6 +16,9 @@ use App\Mail\ICTStatusMail;
 
 class DashboardController extends Controller
 {
+    /** Statuses that still need action (Selesai and Tangguh/KIV are left out). */
+    private const ICT_ACTIVE_STATUSES = ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'];
+
     public function index()
     {
         $stats = [
@@ -67,6 +70,12 @@ class DashboardController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        // Dashboard "Lewat 7 Hari" tile: still open after more than 7 days
+        if ($request->boolean('lewat')) {
+            $query->whereIn('status', self::ICT_ACTIVE_STATUSES)
+                  ->whereDate('tarikh_aduan', '<=', \Carbon\Carbon::now()->subDays(7)->toDateString());
         }
 
         // Admin can filter by either query key: wilayah_id or wilayah.
@@ -197,7 +206,7 @@ class DashboardController extends Controller
 
         // Still waiting for action for more than 7 days (Selesai and Tangguh/KIV are not counted)
         $lewat7Hari = (clone $query)
-            ->whereIn('status', ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'])
+            ->whereIn('status', self::ICT_ACTIVE_STATUSES)
             ->whereDate('tarikh_aduan', '<=', \Carbon\Carbon::now()->subDays(7)->toDateString())
             ->count();
 
