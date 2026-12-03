@@ -52,6 +52,24 @@
         .db-chart-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--noir); }
         .db-chart-legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
+        /* Summary tiles */
+        .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+        .dash-kpi {
+            display: block; text-decoration: none; color: inherit;
+            background: #f7f4f4; border: 1px solid rgba(40,65,57,0.1);
+            border-radius: 14px; padding: 1rem 1.25rem;
+            box-shadow: 0 4px 15px rgba(17,26,25,0.05);
+        }
+        a.dash-kpi:hover { border-color: var(--emerald); }
+        .dash-kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--wasabi); }
+        .dash-kpi-value { font-size: 30px; font-weight: 700; color: var(--noir); margin-top: 4px; }
+        .dash-kpi-note { font-size: 11px; color: var(--wasabi); margin-top: 2px; }
+        .dash-kpi-warn .dash-kpi-value { color: var(--earth); }
+
+        @media (max-width: 900px) {
+            .dash-kpis { grid-template-columns: 1fr 1fr; }
+        }
+
         @media (max-width: 700px) {
             .dash-row-2 { grid-template-columns: 1fr; }
         }
@@ -72,6 +90,28 @@
     </div>
 
     <div class="dash-wrap">
+
+        {{-- Summary tiles --}}
+        <div class="dash-kpis">
+            <div class="dash-kpi">
+                <div class="dash-kpi-label">Jumlah Aduan</div>
+                <div class="dash-kpi-value">{{ $total }}</div>
+            </div>
+            <a class="dash-kpi" href="/admin/ict-aduan?status={{ urlencode('Belum Selesai') }}">
+                <div class="dash-kpi-label">Belum Selesai</div>
+                <div class="dash-kpi-value">{{ $belumSelesai }}</div>
+                <div class="dash-kpi-note">Aduan baharu belum diambil tindakan</div>
+            </a>
+            <a class="dash-kpi" href="/admin/ict-aduan?status={{ urlencode('Selesai') }}">
+                <div class="dash-kpi-label">Selesai</div>
+                <div class="dash-kpi-value">{{ $selesai }}</div>
+            </a>
+            <div class="dash-kpi dash-kpi-warn">
+                <div class="dash-kpi-label">Lewat 7 Hari</div>
+                <div class="dash-kpi-value">{{ $lewat7Hari }}</div>
+                <div class="dash-kpi-note">Belum selesai lebih 7 hari (tidak termasuk Tangguh/KIV)</div>
+            </div>
+        </div>
 
         {{-- Row 1: monthly + kategori --}}
         <div class="dash-row dash-row-2">
@@ -96,7 +136,7 @@
         <div class="dash-row dash-row-1">
             <div class="dash-card">
                 <div class="dash-card-title">
-                    Permohonan Mengikut Bahagian
+                    Aduan Mengikut Bahagian
                     <span>{{ $byBahagian->sum('count') }}</span>
                 </div>
                 <canvas id="bahagianChart" style="max-height:260px;"></canvas>
@@ -135,6 +175,40 @@ const khaki   = '#F8D794';
 const earth   = '#B86830';
 const noir    = '#111A19';
 
+/* Enough colours for any number of items (cycles if there are more) */
+const basePalette = [emerald, earth, khaki, wasabi, '#5B6C8F', '#8C5A3C', '#9DB8A8', '#C9A66B'];
+function palette(n) {
+    return Array.from({ length: n }, (_, i) => basePalette[i % basePalette.length]);
+}
+
+/* Fixed colour per status so it never changes between loads */
+const statusColorMap = {
+    'Selesai':                       emerald,
+    'Belum Selesai':                 earth,
+    'Dalam Tindakan':                khaki,
+    'Tindakan Pembekal SAINS/Luar':  wasabi,
+    'Tangguh/KIV':                   '#5B6C8F',
+};
+function statusColors(labels) {
+    return labels.map((l, i) => statusColorMap[l] || basePalette[i % basePalette.length]);
+}
+
+/* Click a bar/slice -> open the complaint list filtered to it */
+function makeClickable(canvasId, buildUrl) {
+    const chart = Chart.getChart(canvasId);
+    if (!chart) return;
+    chart.options.onClick = (evt, elements) => {
+        if (!elements.length) return;
+        const label = chart.data.labels[elements[0].index];
+        const url = buildUrl(label);
+        if (url) window.location.href = url;
+    };
+    chart.options.onHover = (evt, elements) => {
+        evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+    };
+    chart.update('none');
+}
+
 const barDefaults = {
     borderRadius: 6,
     borderSkipped: false,
@@ -169,7 +243,7 @@ new Chart(document.getElementById('kategoriChart'), {
         datasets: [{
             label: 'Bilangan', /* Fixes "undefined" tooltip */
             data: @json(array_values($kategori)),
-            backgroundColor: [wasabi, earth, khaki, emerald],
+            backgroundColor: palette({{ count($kategori) }}),
             ...barDefaults,
         }]
     },
@@ -186,7 +260,7 @@ new Chart(document.getElementById('kategoriChart'), {
 new Chart(document.getElementById('bahagianChart'), {
     type: 'bar',
     data: {
-        labels: @json($byBahagian->pluck('bahagian')),
+        labels: @json($byBahagian->pluck('bahagian_label')),
         datasets: [{
             label: 'Aduan', /* Fixes "undefined" tooltip */
             data:  @json($byBahagian->pluck('count')),
@@ -239,15 +313,23 @@ makePie(
     'statusChart', 'statusLegend',
     @json(array_keys($status)),
     @json(array_values($status)),
-    [emerald, khaki, wasabi]
+    statusColors(@json(array_keys($status)))
 );
 
 makePie(
     'wilayahChart', 'wilayahLegend',
     @json(array_keys($wilayah)),
     @json(array_values($wilayah)),
-    [emerald, wasabi, earth, khaki]
+    palette({{ count($wilayah) }})
 );
+
+/* Clickable charts -> filtered complaint list */
+const listUrl = '/admin/ict-aduan';
+const notStated = 'Tidak dinyatakan';
+makeClickable('kategoriChart', label => `${listUrl}?search=${encodeURIComponent(label)}`);
+makeClickable('bahagianChart', label => label === notStated ? null : `${listUrl}?search=${encodeURIComponent(label)}`);
+makeClickable('statusChart',   label => `${listUrl}?status=${encodeURIComponent(label)}`);
+makeClickable('wilayahChart',  label => label === notStated ? null : `${listUrl}?wilayah=${encodeURIComponent(label)}`);
 </script>
 </body>
 </html>

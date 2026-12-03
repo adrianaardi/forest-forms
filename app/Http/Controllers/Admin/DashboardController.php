@@ -171,8 +171,8 @@ class DashboardController extends Controller
 
         // ── BAHAGIAN ──
         $byBahagian = (clone $query)
-            ->selectRaw('bahagian, count(*) as count')
-            ->groupBy('bahagian')
+            ->selectRaw("COALESCE(NULLIF(TRIM(bahagian), ''), 'Tidak dinyatakan') as bahagian_label, count(*) as count")
+            ->groupBy('bahagian_label')
             ->orderByDesc('count')
             ->get();
 
@@ -188,7 +188,18 @@ class DashboardController extends Controller
             ->selectRaw('wilayah, count(*) as count')
             ->groupBy('wilayah')
             ->pluck('count', 'wilayah')
+            ->mapWithKeys(fn ($count, $name) => [($name === null || $name === '') ? 'Tidak dinyatakan' : $name => $count])
             ->toArray();
+
+        // ── SUMMARY NUMBERS ──
+        $belumSelesai = $status['Belum Selesai'] ?? 0;
+        $selesai      = $status['Selesai'] ?? 0;
+
+        // Still waiting for action for more than 7 days (Selesai and Tangguh/KIV are not counted)
+        $lewat7Hari = (clone $query)
+            ->whereIn('status', ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'])
+            ->whereDate('tarikh_aduan', '<=', \Carbon\Carbon::now()->subDays(7)->toDateString())
+            ->count();
 
         $total = (clone $query)->count();
 
@@ -198,7 +209,10 @@ class DashboardController extends Controller
             'byBahagian',
             'status',
             'wilayah',
-            'total'
+            'total',
+            'belumSelesai',
+            'selesai',
+            'lewat7Hari'
         ));
     }
     public function dashboardMohon()
