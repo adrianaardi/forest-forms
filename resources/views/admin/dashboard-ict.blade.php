@@ -277,7 +277,11 @@ const gold    = '#d99a1c';
 /* Chart.js defaults: site font, quiet axis text, no animation if the visitor asks for none */
 Chart.defaults.font.family = "'Google Sans Flex', sans-serif";
 Chart.defaults.color = '#64748b';
-Chart.defaults.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 900 };
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    Chart.defaults.animation = false;
+} else {
+    Chart.defaults.animation.duration = 900; // change only the duration, keep Chart.js's easing and other defaults
+}
 
 /* Enough colours for any number of items (cycles if there are more) */
 const basePalette = [emerald, '#1f7a4f', gold, '#7fb59a', '#e3b04b', '#64748b', '#5B6C8F', '#8C5A3C'];

@@ -198,6 +198,7 @@ class DashboardController extends Controller
             ->groupBy('wilayah')
             ->pluck('count', 'wilayah')
             ->mapWithKeys(fn ($count, $name) => [($name === null || $name === '') ? 'Tidak dinyatakan' : $name => $count])
+            ->sortDesc()
             ->toArray();
 
         // ── SUMMARY NUMBERS ──
