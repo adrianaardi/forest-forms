@@ -22,10 +22,16 @@
 
         body { background: #f8fafc; }
 
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+        }
+
         .dash-wrap { display: flex; flex-direction: column; gap: 1.25rem; }
         .dash-row { display: grid; gap: 1.25rem; }
         .dash-row-2 { grid-template-columns: 1fr 1fr; }
         .dash-row-1 { grid-template-columns: 1fr; }
+        .dash-row-month { grid-template-columns: minmax(260px, 1fr) 2fr; }
         .dash-row > * { min-width: 0; }
 
         /* Title band (the summary tiles overlap its lower edge) */
@@ -39,7 +45,7 @@
         .dash-hero p { margin: 4px 0 0; font-size: 14px; color: rgba(255,255,255,0.72); }
         .dash-hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .dash-btn {
-            display: inline-flex; align-items: center; gap: 6px;
+            display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
             background: rgba(255,255,255,0.12); color: #fff;
             border: 1px solid rgba(255,255,255,0.22); border-radius: 99px;
             font: inherit; font-size: 12px; font-weight: 600; padding: 6px 14px; cursor: pointer;
@@ -51,9 +57,9 @@
             font-weight: 700; letter-spacing: 0.04em;
         }
 
-        /* Summary tiles */
+        /* Summary tiles (3) */
         .dash-kpis {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;
             margin: -3.75rem 1.25rem 0; position: relative;
         }
         .dash-kpi {
@@ -80,9 +86,8 @@
         }
         .dash-badge-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
         .dash-badge-ok   { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-        .dash-badge-crit { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 
-        /* Chart cards */
+        /* Cards */
         .dash-card {
             background: #fff; border: 1px solid var(--line);
             border-radius: 14px; padding: 1.25rem 1.25rem 1.4rem;
@@ -96,10 +101,31 @@
         .dash-card-title span {
             font-size: 18px; font-weight: 600; color: var(--noir); text-transform: none; letter-spacing: 0;
         }
-        .dash-card-note { font-size: 12px; color: var(--wasabi); margin: -0.4rem 0 0.9rem; }
         .chart-box { position: relative; width: 100%; }
 
-        /* Legends */
+        /* Month card: filter + one number */
+        .month-card { display: flex; flex-direction: column; }
+        .month-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+        .month-filter select {
+            flex: 1 1 110px; min-width: 0; font: inherit; font-size: 13px; color: var(--noir);
+            padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer;
+        }
+        .month-filter select:focus-visible { outline: 2px solid var(--emerald); outline-offset: 1px; }
+        .month-result { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.25rem 0 0.5rem; }
+        .month-number { font-size: 64px; font-weight: 700; line-height: 1; color: var(--emerald); font-variant-numeric: tabular-nums; }
+        .month-caption { font-size: 13px; color: var(--wasabi); margin-top: 8px; }
+
+        /* Category legend: one entry per bar, same colour as the bar */
+        .cat-legend {
+            list-style: none; margin: 14px 0 0; padding: 0;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px;
+        }
+        .cat-legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--noir); min-width: 0; }
+        .cat-legend i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .cat-legend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cat-legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--wasabi); }
+
+        /* Donut legends */
         .db-chart-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 160px; }
         .db-chart-legend-item {
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -110,9 +136,6 @@
         .db-chart-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
         .db-chart-legend-count { font-variant-numeric: tabular-nums; color: var(--wasabi); white-space: nowrap; }
         .db-chart-legend-count strong { color: var(--noir); font-weight: 600; margin-right: 6px; }
-        .group-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--wasabi); }
-        .group-legend li { display: inline-flex; align-items: center; gap: 6px; }
-        .group-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
         .donut-row { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
         .donut-box { position: relative; width: 190px; height: 190px; flex-shrink: 0; margin: 0 auto; }
@@ -124,11 +147,13 @@
         .donut-center span { font-size: 12px; color: var(--wasabi); margin-top: 4px; }
 
         @media (max-width: 900px) {
-            .dash-kpis { grid-template-columns: 1fr 1fr; margin-left: 0.75rem; margin-right: 0.75rem; }
-            .dash-row-2 { grid-template-columns: 1fr; }
+            .dash-kpis { margin-left: 0.75rem; margin-right: 0.75rem; gap: 0.75rem; }
+            .dash-row-2, .dash-row-month { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            .dash-kpis { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
-            .dash-kpis { grid-template-columns: 1fr; }
             .dash-hero h2 { font-size: 1.4rem; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -142,10 +167,10 @@
             body { background: #fff; }
             .dash-hero { background: #fff !important; color: #000; padding-bottom: 1rem; border: 1px solid #ccc; }
             .dash-hero h2, .dash-hero p { color: #000; }
-            .dash-kpis { margin-top: 1rem; }
+            .dash-kpis { margin-top: 1rem; grid-template-columns: repeat(3, 1fr); }
             .dash-card, .dash-kpi { box-shadow: none; break-inside: avoid; }
             .dash-row-2 { grid-template-columns: 1fr 1fr; }
-            .dash-kpis { grid-template-columns: repeat(4, 1fr); }
+            .dash-row-month { grid-template-columns: 1fr 2fr; }
         }
     </style>
 </head>
@@ -167,6 +192,7 @@
                     <p>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</p>
                 </div>
                 <div class="dash-hero-actions">
+                    <a class="dash-btn no-print" href="{{ route('admin.ict-aduan.export') }}">Eksport Excel</a>
                     <button type="button" class="dash-btn no-print" onclick="window.print()">Cetak Laporan</button>
                     <span class="dash-total-badge">{{ $total }} JUMLAH ADUAN</span>
                 </div>
@@ -179,14 +205,6 @@
                     <div class="dash-kpi-value">{{ $total }}</div>
                     <div class="dash-kpi-note">Papar semua senarai aduan</div>
                 </a>
-                <a class="dash-kpi" href="/admin/ict-aduan?status={{ urlencode('Belum Selesai') }}">
-                    <div class="dash-kpi-top">
-                        <div class="dash-kpi-label">Belum Selesai</div>
-                        <span class="dash-badge dash-badge-warn">Perlu tindakan</span>
-                    </div>
-                    <div class="dash-kpi-value">{{ $belumSelesai }}</div>
-                    <div class="dash-kpi-note">Aduan baharu belum diambil tindakan</div>
-                </a>
                 <a class="dash-kpi" href="/admin/ict-aduan?status={{ urlencode('Selesai') }}">
                     <div class="dash-kpi-top">
                         <div class="dash-kpi-label">Selesai</div>
@@ -195,26 +213,42 @@
                     <div class="dash-kpi-value">{{ $selesai }}</div>
                     <div class="dash-kpi-note">Aduan yang telah diselesaikan</div>
                 </a>
-                <a class="dash-kpi" href="/admin/ict-aduan?lewat=1">
+                <a class="dash-kpi" href="/admin/ict-aduan?belum=1">
                     <div class="dash-kpi-top">
-                        <div class="dash-kpi-label">Lewat &gt;7 Hari</div>
-                        <span class="dash-badge dash-badge-crit">Kritikal</span>
+                        <div class="dash-kpi-label">Belum Selesai</div>
+                        <span class="dash-badge dash-badge-warn">Perlu tindakan</span>
                     </div>
-                    <div class="dash-kpi-value">{{ $lewat7Hari }}</div>
-                    <div class="dash-kpi-note">Belum selesai &gt; 7 hari (kecuali KIV)</div>
+                    <div class="dash-kpi-value">{{ $belumSelesai }}</div>
+                    <div class="dash-kpi-note">Termasuk Dalam Tindakan, Tindakan Pembekal dan Tangguh/KIV</div>
                 </a>
             </div>
         </div>
 
-        {{-- Row 1: monthly + kategori --}}
-        <div class="dash-row dash-row-2">
-            <div class="dash-card">
-                <div class="dash-card-title">
-                    Aduan Mengikut Bulan
-                    <span>{{ $months->sum('count') }}</span>
+        {{-- Row 1: month number (with month/year filter) + kategori --}}
+        <div class="dash-row dash-row-month">
+            <div class="dash-card month-card">
+                <div class="dash-card-title">Aduan Mengikut Bulan</div>
+
+                <form method="GET" action="{{ url()->current() }}" class="month-filter no-print">
+                    <label class="sr-only" for="bulan">Bulan</label>
+                    <select name="bulan" id="bulan" onchange="this.form.submit()">
+                        @foreach($monthNames as $i => $name)
+                            <option value="{{ $i + 1 }}" {{ $selectedMonth === $i + 1 ? 'selected' : '' }}>{{ $name }}</option>
+                        @endforeach
+                    </select>
+                    <label class="sr-only" for="tahun">Tahun</label>
+                    <select name="tahun" id="tahun" onchange="this.form.submit()">
+                        @foreach($yearOptions as $y)
+                            <option value="{{ $y }}" {{ $selectedYear === $y ? 'selected' : '' }}>{{ $y }}</option>
+                        @endforeach
+                    </select>
+                    <noscript><button type="submit">Papar</button></noscript>
+                </form>
+
+                <div class="month-result" aria-live="polite">
+                    <div class="month-number">{{ $monthCount }}</div>
+                    <div class="month-caption">aduan pada {{ $monthNames[$selectedMonth - 1] }} {{ $selectedYear }}</div>
                 </div>
-                <div class="dash-card-note">Jumlah 3 bulan terkini. Jumlah keseluruhan: {{ $total }}.</div>
-                <div class="chart-box" style="height:240px;"><canvas id="monthChart" aria-label="Carta aduan mengikut bulan" role="img"></canvas></div>
             </div>
 
             <div class="dash-card">
@@ -222,19 +256,19 @@
                     Kategori Masalah
                     <span>{{ array_sum($kategori) }}</span>
                 </div>
-                <div class="chart-box" style="height:240px;"><canvas id="kategoriChart" aria-label="Carta kategori masalah" role="img"></canvas></div>
-                <ul class="group-legend" id="kategoriLegend"></ul>
+                <div class="chart-box" style="height:250px;"><canvas id="kategoriChart" aria-label="Carta kategori masalah" role="img"></canvas></div>
+                <ul class="cat-legend" id="kategoriLegend"></ul>
             </div>
         </div>
 
-        {{-- Row 2: by bahagian (height grows with the number of divisions) --}}
+        {{-- Row 2: by bahagian (height grows with the number of divisions; names wrap onto two lines) --}}
         <div class="dash-row dash-row-1">
             <div class="dash-card">
                 <div class="dash-card-title">
                     Aduan Mengikut Bahagian
                     <span>{{ $byBahagian->sum('count') }}</span>
                 </div>
-                <div class="chart-box" style="height: {{ max(160, $byBahagian->count() * 40 + 24) }}px;">
+                <div class="chart-box" style="height: {{ max(180, $byBahagian->count() * 52 + 24) }}px;">
                     <canvas id="bahagianChart" aria-label="Carta aduan mengikut bahagian" role="img"></canvas>
                 </div>
             </div>
@@ -247,7 +281,7 @@
                 <div class="donut-row">
                     <div class="donut-box">
                         <canvas id="statusChart" aria-label="Carta status aduan" role="img"></canvas>
-                        <div class="donut-center"><strong>{{ array_sum($status) }}</strong><span>aduan</span></div>
+                        <div class="donut-center"><strong>{{ array_sum($statusChart) }}</strong><span>aduan</span></div>
                     </div>
                     <div id="statusLegend" class="db-chart-legend"></div>
                 </div>
@@ -292,7 +326,6 @@ function palette(n) {
 /* Fixed colour per status so it never changes between loads */
 const statusColorMap = {
     'Selesai':                      '#0d7a4e',
-    'Belum Selesai':                gold,
     'Dalam Tindakan':               '#3b82a6',
     'Tindakan Pembekal SAINS/Luar': '#6d5aa6',
     'Tangguh/KIV':                  '#94a3b8',
@@ -301,23 +334,33 @@ function statusColors(labels) {
     return labels.map((l, i) => statusColorMap[l] || basePalette[i % basePalette.length]);
 }
 
-/* Category colour follows the kind of problem */
-const groupColors = { Perkakasan: emerald, Perisian: '#2563eb', Rangkaian: '#0e7490', 'Lain-lain': '#64748b' };
-const categoryGroup = { CPU: 'Perkakasan', Monitor: 'Perkakasan', Printer: 'Perkakasan', Scanner: 'Perkakasan', Perisian: 'Perisian', Internet: 'Rangkaian' };
-const groupOf = key => categoryGroup[key] || 'Lain-lain';
+/* Seven problem categories, seven clearly different colours */
+const knownCategories = ['CPU', 'Monitor', 'Printer', 'Scanner', 'Perisian', 'Internet', 'lain'];
+const categoryColors = {
+    CPU:      '#0d3c26', // deep green
+    Monitor:  '#d99a1c', // gold
+    Printer:  '#2563eb', // blue
+    Scanner:  '#7c3aed', // violet
+    Perisian: '#db2777', // pink
+    Internet: '#0d9488', // teal
+    lain:     '#64748b', // slate
+};
 const categoryLabel = key => key === 'lain' ? 'Lain-lain' : key;
 
-function truncate(text, max) {
-    return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
-}
-
-function verticalGradient(chart, from, to) {
-    const area = chart.chartArea;
-    if (!area) return to;
-    const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-    g.addColorStop(0, from);
-    g.addColorStop(1, to);
-    return g;
+/* Split a long name into lines of at most `max` characters, breaking between words */
+function wrapLabel(text, max) {
+    const lines = [];
+    let line = '';
+    String(text).split(' ').forEach(word => {
+        if (line && (line + ' ' + word).length > max) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = line ? line + ' ' + word : word;
+        }
+    });
+    if (line) lines.push(line);
+    return lines;
 }
 
 const tooltipStyle = {
@@ -349,100 +392,7 @@ function makeClickable(canvasId, buildUrl) {
     chart.update('none');
 }
 
-// ── monthly column chart (green gradient) ──
-new Chart(document.getElementById('monthChart'), {
-    type: 'bar',
-    data: {
-        labels: @json($months->pluck('label')),
-        datasets: [{
-            label: 'Aduan',
-            data:  @json($months->pluck('count')),
-            backgroundColor: ctx => verticalGradient(ctx.chart, '#2f9566', emerald),
-            maxBarThickness: 72,
-            ...barDefaults,
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: tooltipStyle },
-        scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } },
-            x: { grid: { display: false }, border: { display: false } }
-        }
-    }
-});
-
-// ── kategori chart (colour by kind of problem) ──
-const kategoriKeys = @json(array_keys($kategori));
-new Chart(document.getElementById('kategoriChart'), {
-    type: 'bar',
-    data: {
-        labels: kategoriKeys.map(categoryLabel),
-        datasets: [{
-            label: 'Bilangan',
-            data: @json(array_values($kategori)),
-            backgroundColor: kategoriKeys.map(k => groupColors[groupOf(k)]),
-            maxBarThickness: 44,
-            ...barDefaults,
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: tooltipStyle },
-        scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } },
-            x: { grid: { display: false }, border: { display: false } }
-        }
-    }
-});
-
-// Small legend explaining the category colours (only groups that appear)
-(function () {
-    const legend = document.getElementById('kategoriLegend');
-    const used = [...new Set(kategoriKeys.map(groupOf))];
-    used.forEach(g => {
-        const li = document.createElement('li');
-        li.innerHTML = `<i style="background:${groupColors[g]};"></i>${g}`;
-        legend.appendChild(li);
-    });
-})();
-
-// ── bahagian bar chart (horizontal, sorted by the controller) ──
-new Chart(document.getElementById('bahagianChart'), {
-    type: 'bar',
-    data: {
-        labels: @json($byBahagian->pluck('bahagian_label')),
-        datasets: [{
-            label: 'Aduan',
-            data:  @json($byBahagian->pluck('count')),
-            backgroundColor: '#1f7a4f',
-            hoverBackgroundColor: emerald,
-            barThickness: 18,
-            borderRadius: 6,
-            borderSkipped: false,
-        }]
-    },
-    options: {
-        indexAxis: 'y',
-        responsive: true, maintainAspectRatio: false,
-        layout: { padding: { right: 16 } },
-        plugins: { legend: { display: false }, tooltip: tooltipStyle },
-        scales: {
-            x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } },
-            y: {
-                grid: { display: false }, border: { display: false },
-                ticks: {
-                    color: '#334155', padding: 8,
-                    callback: function (value) {
-                        return truncate(this.getLabelForValue(value), window.innerWidth < 640 ? 17 : 38);
-                    }
-                }
-            }
-        }
-    }
-});
-
-// ── donut helper: centred total is in the HTML, legend shows count and percent ──
+/* Donut: the total is in the HTML (centre), the legend shows count and percent */
 function makePie(canvasId, legendId, labels, counts, colors) {
     new Chart(document.getElementById(canvasId), {
         type: 'doughnut',
@@ -478,27 +428,108 @@ function makePie(canvasId, legendId, labels, counts, colors) {
     });
 }
 
-makePie(
-    'statusChart', 'statusLegend',
-    @json(array_keys($status)),
-    @json(array_values($status)),
-    statusColors(@json(array_keys($status)))
-);
+function initCharts() {
+    // ── kategori chart: 7 bars, 7 colours, 7 legend entries ──
+    const kategoriData = @json($kategori);
+    // every known category always appears (0 if none), unexpected ones are added, biggest first
+    const kategoriKeys = [...new Set([...knownCategories, ...Object.keys(kategoriData)])]
+        .sort((a, b) => (kategoriData[b] || 0) - (kategoriData[a] || 0));
+    const kategoriCounts = kategoriKeys.map(k => kategoriData[k] || 0);
+    const kategoriColors = kategoriKeys.map((k, i) => categoryColors[k] || basePalette[i % basePalette.length]);
 
-makePie(
-    'wilayahChart', 'wilayahLegend',
-    @json(array_keys($wilayah)),
-    @json(array_values($wilayah)),
-    palette({{ count($wilayah) }})
-);
+    new Chart(document.getElementById('kategoriChart'), {
+        type: 'bar',
+        data: {
+            labels: kategoriKeys.map(categoryLabel),
+            datasets: [{
+                label: 'Bilangan',
+                data: kategoriCounts,
+                backgroundColor: kategoriColors,
+                maxBarThickness: 44,
+                ...barDefaults,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipStyle },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } },
+                x: { grid: { display: false }, border: { display: false } }
+            }
+        }
+    });
 
-/* Clickable charts -> filtered complaint list */
-const listUrl = '/admin/ict-aduan';
-const notStated = 'Tidak dinyatakan';
-makeClickable('kategoriChart', (label, i) => `${listUrl}?search=${encodeURIComponent(kategoriKeys[i])}`);
-makeClickable('bahagianChart', label => label === notStated ? null : `${listUrl}?search=${encodeURIComponent(label)}`);
-makeClickable('statusChart',   label => `${listUrl}?status=${encodeURIComponent(label)}`);
-makeClickable('wilayahChart',  label => label === notStated ? null : `${listUrl}?wilayah=${encodeURIComponent(label)}`);
+    const catLegend = document.getElementById('kategoriLegend');
+    catLegend.innerHTML = '';
+    kategoriKeys.forEach((key, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<i style="background:${kategoriColors[i]};"></i><span>${categoryLabel(key)}</span><b>${kategoriCounts[i]}</b>`;
+        catLegend.appendChild(li);
+    });
+
+    // ── bahagian bar chart (horizontal): long names wrap onto more lines instead of being cut off ──
+    const narrow = window.innerWidth < 640;
+    const lineLength = narrow ? 20 : 30;
+    new Chart(document.getElementById('bahagianChart'), {
+        type: 'bar',
+        data: {
+            labels: @json($byBahagian->pluck('bahagian_label')),
+            datasets: [{
+                label: 'Aduan',
+                data:  @json($byBahagian->pluck('count')),
+                backgroundColor: '#1f7a4f',
+                hoverBackgroundColor: emerald,
+                barThickness: 18,
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { right: 16 } },
+            plugins: { legend: { display: false }, tooltip: tooltipStyle },
+            scales: {
+                x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } },
+                y: {
+                    grid: { display: false }, border: { display: false },
+                    ticks: {
+                        color: '#334155', padding: 8,
+                        callback: function (value) {
+                            return wrapLabel(this.getLabelForValue(value), lineLength);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ── donuts ──
+    makePie(
+        'statusChart', 'statusLegend',
+        @json(array_keys($statusChart)),
+        @json(array_values($statusChart)),
+        statusColors(@json(array_keys($statusChart)))
+    );
+
+    makePie(
+        'wilayahChart', 'wilayahLegend',
+        @json(array_keys($wilayah)),
+        @json(array_values($wilayah)),
+        palette({{ count($wilayah) }})
+    );
+
+    /* Clickable charts -> filtered complaint list */
+    const listUrl = '/admin/ict-aduan';
+    const notStated = 'Tidak dinyatakan';
+    makeClickable('kategoriChart', (label, i) => `${listUrl}?search=${encodeURIComponent(kategoriKeys[i])}`);
+    makeClickable('bahagianChart', label => label === notStated ? null : `${listUrl}?search=${encodeURIComponent(label)}`);
+    makeClickable('statusChart',   label => `${listUrl}?status=${encodeURIComponent(label)}`);
+    makeClickable('wilayahChart',  label => label === notStated ? null : `${listUrl}?wilayah=${encodeURIComponent(label)}`);
+}
+
+/* Draw after the page font has loaded, so axis labels are measured with the real font */
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(initCharts);
 </script>
 </body>
 </html>
