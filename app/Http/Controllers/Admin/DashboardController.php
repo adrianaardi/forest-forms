@@ -16,6 +16,9 @@ use App\Mail\ICTStatusMail;
 
 class DashboardController extends Controller
 {
+    /** Statuses that still need action (Selesai and Tangguh/KIV are left out). */
+    private const ICT_ACTIVE_STATUSES = ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'];
+
     public function index()
     {
         $stats = [
@@ -32,6 +35,65 @@ class DashboardController extends Controller
     }
 
     public function ictAduan(Request $request)
+    {
+        $complaints = $this->filteredIctQuery($request)->latest()->paginate(15)->withQueryString();
+
+        // Fetch wilayahs so Blade view has access to $wilayahs
+        $wilayahs = Wilayah::all();
+
+        return view('admin.ict-aduan', compact('complaints', 'wilayahs'));
+    }
+
+    /** Excel export of the complaints, using the same filters and role limits as the list. */
+    public function exportIct(Request $request)
+    {
+        $query = $this->filteredIctQuery($request);
+
+        $headers = [
+            'No. Tiket', 'Tarikh Aduan', 'Masa', 'Nama', 'Jawatan', 'Bahagian', 'Wilayah', 'No. Telefon', 'Emel',
+            'Kategori', 'Masalah Lain', 'No. Siri', 'Jenama', 'Keterangan Kerosakan', 'Status', 'Catatan Admin',
+            'Nama Syarikat', 'No. Tel Syarikat', 'Tarikh Tindakan', 'Tarikh Selesai', 'Catatan Pembekal',
+        ];
+        $widths = [24, 13, 9, 26, 22, 34, 18, 16, 28, 14, 20, 16, 14, 44, 26, 34, 22, 16, 14, 14, 34];
+
+        $rows = (function () use ($query) {
+            foreach ($query->lazyById(500) as $c) {
+                yield [
+                    $c->no_tiket,
+                    $c->tarikh_aduan ? \Carbon\Carbon::parse($c->tarikh_aduan)->format('d/m/Y') : '',
+                    $c->masa_aduan ? substr((string) $c->masa_aduan, 0, 5) : '',
+                    $c->nama,
+                    $c->jawatan,
+                    $c->bahagian,
+                    $c->nama_wilayah,
+                    $c->telefon,
+                    $c->emel,
+                    $c->kategori_masalah === 'lain' ? 'Lain-lain' : $c->kategori_masalah,
+                    $c->masalah_lain,
+                    $c->no_siri,
+                    $c->jenama,
+                    $c->keterangan_kerosakan,
+                    $c->status,
+                    $c->remarks,
+                    $c->nama_syarikat,
+                    $c->no_tel_syarikat,
+                    $c->tarikh_tindakan ? \Carbon\Carbon::parse($c->tarikh_tindakan)->format('d/m/Y') : '',
+                    $c->tarikh_selesai ? \Carbon\Carbon::parse($c->tarikh_selesai)->format('d/m/Y') : '',
+                    $c->catatan_pembekal,
+                ];
+            }
+        })();
+
+        $path = \App\Support\SimpleXlsx::build('Aduan ICT', $headers, $rows, $widths);
+        $filename = 'aduan-ict-' . now()->format('Ymd-His') . '.xlsx';
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /** The ICT complaint query with the search/status/wilayah/lewat filters and the sub-admin limit applied. */
+    private function filteredIctQuery(Request $request)
     {
 
         $user = Auth::user();
@@ -69,6 +131,17 @@ class DashboardController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Dashboard "Belum Selesai" tile: everything that is not Selesai
+        if ($request->boolean('belum')) {
+            $query->where('status', '!=', 'Selesai');
+        }
+
+        // Dashboard "Lewat 7 Hari" tile: still open after more than 7 days
+        if ($request->boolean('lewat')) {
+            $query->whereIn('status', self::ICT_ACTIVE_STATUSES)
+                  ->whereDate('tarikh_aduan', '<=', \Carbon\Carbon::now()->subDays(7)->toDateString());
+        }
+
         // Admin can filter by either query key: wilayah_id or wilayah.
         if ($user->role === 'admin' && filled($selectedWilayah)) {
             if (is_numeric($selectedWilayah)) {
@@ -86,12 +159,7 @@ class DashboardController extends Controller
             }
         }
 
-        $complaints = $query->latest()->paginate(15)->withQueryString();
-        
-        // Fetch wilayahs so Blade view has access to $wilayahs
-        $wilayahs = Wilayah::all();
-
-        return view('admin.ict-aduan', compact('complaints', 'wilayahs'));
+        return $query;
     }
 
     public function portalUpload(Request $request)
@@ -134,7 +202,7 @@ class DashboardController extends Controller
         return view('admin.portal-upload', compact('requests', 'stats', 'bahagianList', 'chartData'));
     }
 
-    public function dashboardIct()
+    public function dashboardIct(Request $request)
     {
         $user = \Illuminate\Support\Facades\Auth::user();
 
@@ -149,18 +217,26 @@ class DashboardController extends Controller
             }
         }
 
-        // ── MONTHLY ──
-        $months = collect(range(2, 0))->map(function($i) use ($query) {
-            $month = \Carbon\Carbon::now()->subMonths($i);
+        // ── MONTH FILTER (a single number; defaults to the current month) ──
+        $now       = \Carbon\Carbon::now();
+        $firstDate = (clone $query)->min('tarikh_aduan');
+        $firstYear = $firstDate ? (int) \Carbon\Carbon::parse($firstDate)->year : $now->year;
+        $yearOptions = range($now->year, min($firstYear, $now->year)); // newest year first
 
-            return [
-                'label' => $month->translatedFormat('M Y'),
-                'count' => (clone $query)
-                    ->whereYear('tarikh_aduan', $month->year)
-                    ->whereMonth('tarikh_aduan', $month->month)
-                    ->count(),
-            ];
-        });
+        $selectedMonth = (int) $request->input('bulan', $now->month);
+        if ($selectedMonth < 1 || $selectedMonth > 12) {
+            $selectedMonth = $now->month;
+        }
+        $selectedYear = (int) $request->input('tahun', $now->year);
+        if (!in_array($selectedYear, $yearOptions, true)) {
+            $selectedYear = $now->year;
+        }
+
+        $monthStart = \Carbon\Carbon::create($selectedYear, $selectedMonth, 1)->startOfMonth();
+        $monthCount = (clone $query)
+            ->whereBetween('tarikh_aduan', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+            ->count();
+        $monthNames = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 
         // ── KATEGORI ──
         $kategori = (clone $query)
@@ -171,8 +247,8 @@ class DashboardController extends Controller
 
         // ── BAHAGIAN ──
         $byBahagian = (clone $query)
-            ->selectRaw('bahagian, count(*) as count')
-            ->groupBy('bahagian')
+            ->selectRaw("COALESCE(NULLIF(TRIM(bahagian), ''), 'Tidak dinyatakan') as bahagian_label, count(*) as count")
+            ->groupBy('bahagian_label')
             ->orderByDesc('count')
             ->get();
 
@@ -188,17 +264,43 @@ class DashboardController extends Controller
             ->selectRaw('wilayah, count(*) as count')
             ->groupBy('wilayah')
             ->pluck('count', 'wilayah')
+            ->mapWithKeys(fn ($count, $name) => [($name === null || $name === '') ? 'Tidak dinyatakan' : $name => $count])
+            ->sortDesc()
             ->toArray();
 
-        $total = (clone $query)->count();
+        // ── SUMMARY NUMBERS ──
+        $total   = (clone $query)->count();
+        $selesai = $status['Selesai'] ?? 0;
+        // Belum Selesai = every complaint that is not Selesai
+        // (Belum Selesai, Dalam Tindakan, Tindakan Pembekal and Tangguh/KIV)
+        $belumSelesai = $total - $selesai;
+
+        // Status donut: "Belum Selesai" is left out, it is the sum of everything that is not Selesai
+        $statusChart = [];
+        foreach (['Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar', 'Tangguh/KIV'] as $name) {
+            if (isset($status[$name])) {
+                $statusChart[$name] = $status[$name];
+            }
+        }
+        foreach ($status as $name => $count) {
+            if ($name !== 'Belum Selesai' && !isset($statusChart[$name])) {
+                $statusChart[$name] = $count;
+            }
+        }
 
         return view('admin.dashboard-ict', compact(
-            'months',
+            'monthCount',
+            'selectedMonth',
+            'selectedYear',
+            'yearOptions',
+            'monthNames',
             'kategori',
             'byBahagian',
-            'status',
+            'statusChart',
             'wilayah',
-            'total'
+            'total',
+            'belumSelesai',
+            'selesai'
         ));
     }
     public function dashboardMohon()

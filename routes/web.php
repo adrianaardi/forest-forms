@@ -178,6 +178,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // ICT Aduan Management
     Route::get('/dashboard-ict', [DashboardController::class, 'dashboardIct'])->name('dashboard-ict');
     Route::get('/ict-aduan', [DashboardController::class, 'ictAduan'])->name('ict-aduan');
+    Route::get('/ict-aduan/export', [DashboardController::class, 'exportIct'])->name('ict-aduan.export');
     Route::get('/ict-aduan/{id}', [DashboardController::class, 'ictAduanDetail'])->name('ict-aduan.detail');
     Route::post('/ict-aduan/{id}/status', [DashboardController::class, 'updateIctStatus'])->name('ict-aduan.status');
     Route::post('/ict-aduan/delete', [DashboardController::class, 'deleteIct'])->name('ict-aduan.delete');

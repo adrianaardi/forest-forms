@@ -45,6 +45,7 @@
 
             <button type="submit" class="table-btn table-btn-info">Tapis</button>
             <a href="/admin/ict-aduan" class="table-btn table-btn-neutral">Set Semula</a>
+            <a href="{{ route('admin.ict-aduan.export', request()->query()) }}" class="table-btn table-btn-info">Eksport Excel</a>
             <button type="button" class="table-btn table-btn-danger" id="deleteBtn" onclick="submitDelete()" disabled>Padam</button>
         </div>
     </form>
