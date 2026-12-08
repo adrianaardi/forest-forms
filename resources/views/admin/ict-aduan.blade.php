@@ -8,8 +8,8 @@
     <link rel="icon" href="{{ asset('images/logo-icon.png')}}">
     <style>
         /* Page-only styles. Colours match the dashboard so one status always looks the same. */
+        :root { --emerald: #0d3c26; --ink: #0f172a; --muted: #64748b; --line: #e8edf2; --soft: #f8fafc; }
         .aduan-page {
-            --emerald: #0d3c26; --ink: #0f172a; --muted: #64748b; --line: #e8edf2; --soft: #f8fafc;
             display: flex; flex-direction: column; gap: 1rem;
         }
         .aduan-page * { box-sizing: border-box; }
@@ -122,31 +122,78 @@
         .lst-page.is-current { background: var(--emerald); border-color: var(--emerald); color: #fff; }
         .lst-page.is-off { color: #cbd5e1; background: transparent; border-color: transparent; }
 
-        /* Edit mode in the popup */
-        .lst-modal-tools { display: flex; align-items: center; gap: 10px; }
+        /* ---------- The Lihat popup: wider, calmer, with an always-visible save bar ---------- */
+        #modalOverlay .ticket-modal { width: 94%; max-width: 860px; max-height: 92vh; }
+        #modalOverlay .ticket-modal-header { padding: 1rem 1.75rem; gap: 16px; }
+        #modalOverlay .ticket-modal-header h3 { font-size: 1.15rem; margin: 0; }
+        #modalOverlay .ticket-modal-body { padding: 1.5rem 1.75rem 1.75rem; gap: 1.25rem; }
+        #modalOverlay .detail-group { background: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; }
+        #modalOverlay .detail-section-label {
+            padding-bottom: 0.7rem; margin-bottom: 1.1rem; border-bottom: 1px solid #eef2f0;
+        }
+        #modalOverlay .detail-row { gap: 1.1rem 1.75rem; margin-bottom: 1.1rem; }
+        #modalOverlay .detail-row:last-child { margin-bottom: 0; }
+        #modalOverlay .detail-field label { font-size: 0.72rem; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+        #modalOverlay .detail-field p { font-size: 0.97rem; }
+        #modalOverlay .detail-field-spaced { margin-top: 1.1rem; }
+
+        .lst-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+        .lst-modal-tools { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .lst-mode {
+            font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+            background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 99px; padding: 3px 10px;
+        }
+        .lst-btn { white-space: nowrap; }
+        .lst-btn:disabled { opacity: 0.6; cursor: wait; }
+        .lst-btn-primary { min-width: 160px; justify-content: center; }
+
         .edit-only { display: none; }
         .is-editing .edit-only { display: block; }
-        .is-editing .lst-edit-actions { display: flex; }
+        .is-editing .lst-mode.edit-only { display: inline-flex; }
         .is-editing .view-only { display: none !important; }
+
         .lst-input {
-            width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
-            border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; min-height: 40px;
+            width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: #fff;
+            border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; min-height: 46px;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
-        textarea.lst-input { resize: vertical; min-height: 96px; }
-        .lst-input:focus-visible { outline: 2px solid var(--emerald); outline-offset: 1px; border-color: var(--emerald); }
-        .lst-input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
-        .lst-edit-note { font-size: 13px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0;
-                         border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
-        .lst-errors { background: #fef3f2; border: 1px solid #fecdca; color: #7a271a; border-radius: 8px;
-                      padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+        textarea.lst-input { resize: vertical; min-height: 120px; line-height: 1.5; }
+        .lst-input:hover { border-color: #94a3b8; }
+        .lst-input:focus, .lst-input:focus-visible {
+            outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(13,60,38,0.14);
+        }
+        .lst-input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; border-color: #e2e8f0; }
+
+        .lst-errors {
+            background: #fef3f2; border: 1px solid #fecdca; color: #7a271a; border-radius: 10px;
+            padding: 12px 16px; font-size: 14px;
+        }
         .lst-errors ul { margin: 6px 0 0 18px; }
-        .lst-edit-actions { display: none; justify-content: flex-end; gap: 8px; padding-top: 4px; }
-        .lst-edit-actions.edit-only { display: none; }
+
+        /* Save bar: stays at the bottom of the popup while you scroll */
+        .lst-edit-actions {
+            display: none; position: sticky; bottom: 0; z-index: 3;
+            margin: 0.25rem -1.75rem 0; padding: 14px 1.75rem;
+            background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 16px rgba(15,23,42,0.05);
+            justify-content: flex-end; align-items: center; gap: 10px;
+        }
+        #modalOverlay .ticket-modal.is-editing .ticket-modal-body { padding-bottom: 0; }
         .is-editing .lst-edit-actions.edit-only { display: flex; }
+
         .lst-toast {
             position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
             background: #0d3c26; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
             box-shadow: 0 8px 24px rgba(15,23,42,.25);
+        }
+
+        @media (max-width: 640px) {
+            #modalOverlay .ticket-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }
+            #modalOverlay .ticket-modal-header { padding: 0.9rem 1rem; }
+            #modalOverlay .ticket-modal-body { padding: 1rem 1rem 1.25rem; }
+            #modalOverlay .detail-group { padding: 1rem; }
+            #modalOverlay .detail-row { grid-template-columns: 1fr; }
+            .lst-edit-actions { margin: 0.25rem -1rem 0; padding: 12px 1rem; }
+            .lst-edit-actions .lst-btn { flex: 1; }
         }
 
         @media (max-width: 700px) {
@@ -422,9 +469,15 @@
 <div class="ticket-modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
     <div class="ticket-modal">
         <div class="ticket-modal-header">
-            <h3>Borang Aduan Baikpulih ICT / Digital</h3>
+            <div class="lst-title">
+                <h3>Borang Aduan Baikpulih ICT / Digital</h3>
+                <span class="lst-mode edit-only">Mod sunting</span>
+            </div>
             <div class="lst-modal-tools">
-                <button type="button" class="lst-btn view-only" id="editBtn" onclick="startEdit()">&#9998; Edit</button>
+                <button type="button" class="lst-btn view-only" id="editBtn" onclick="startEdit()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    Edit
+                </button>
                 <button class="ticket-modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
             </div>
         </div>
@@ -432,8 +485,6 @@
         <div class="ticket-modal-body">
 
             <div id="editErrors" class="lst-errors" role="alert" hidden></div>
-            <p class="lst-edit-note edit-only">Anda sedang menyunting maklumat aduan. Tekan <strong>Simpan Perubahan</strong> untuk menyimpan ke pangkalan data.</p>
-
             <div class="detail-group">
                 <div class="detail-section-label">Bahagian A — Maklumat Pengadu</div>
 
