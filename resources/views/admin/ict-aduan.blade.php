@@ -13,6 +13,7 @@
             display: flex; flex-direction: column; gap: 1rem;
         }
         .aduan-page * { box-sizing: border-box; }
+        .aduan-page > * { flex-shrink: 0; }
 
         /* Heading: what this page is, how much is in it, and the two things you can do with it */
         .ad-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
@@ -111,6 +112,16 @@
         .ad-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
                    font-size: 13px; color: var(--muted); }
 
+        .ad-pager { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .ad-page {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px;
+            padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+            color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600;
+        }
+        a.ad-page:hover { border-color: var(--emerald); color: var(--emerald); }
+        .ad-page.is-current { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .ad-page.is-off { color: #cbd5e1; background: transparent; border-color: transparent; }
+
         @media (max-width: 700px) {
             .ad-head h1 { font-size: 1.3rem; }
             .ad-hide-sm { display: none; }
@@ -179,14 +190,14 @@
     </div>
 
     {{-- 2. Status quick filters --}}
-    <nav class="ad-chips" aria-label="Tapis mengikut status">
+    <div class="ad-chips" role="group" aria-label="Tapis mengikut status">
         @foreach($chips as $value => [$label, $dot])
             @php $active = $noShortcut && $currentStatus === (string) $value; @endphp
             <a class="ad-chip {{ $active ? 'is-active' : '' }}" href="{{ $chipUrl($value) }}" {{ $active ? 'aria-current=page' : '' }}>
                 @if($dot)<i style="background: {{ $dot }};"></i>@endif{{ $label }}
             </a>
         @endforeach
-    </nav>
+    </div>
 
     {{-- 3. Search (status and dashboard shortcuts are carried along) --}}
     <form method="GET" action="/admin/ict-aduan" class="ad-search">
@@ -342,7 +353,35 @@
                 Menunjukkan {{ $complaints->firstItem() }}–{{ $complaints->lastItem() }} daripada {{ $complaints->total() }}
             @endif
         </span>
-        <div class="table-pagination">{{ $complaints->links() }}</div>
+        @if($complaints->hasPages())
+            @php
+                $cur = $complaints->currentPage();
+                $last = $complaints->lastPage();
+                $pages = collect(range(1, $last))->filter(fn ($n) => $n === 1 || $n === $last || abs($n - $cur) <= 2)->values();
+            @endphp
+            <div class="ad-pager" role="group" aria-label="Halaman">
+                @if($complaints->onFirstPage())
+                    <span class="ad-page is-off">&lsaquo; Sebelum</span>
+                @else
+                    <a class="ad-page" href="{{ $complaints->previousPageUrl() }}">&lsaquo; Sebelum</a>
+                @endif
+
+                @foreach($pages as $i => $n)
+                    @if($i > 0 && $n - $pages[$i - 1] > 1)<span class="ad-page is-off">&hellip;</span>@endif
+                    @if($n === $cur)
+                        <span class="ad-page is-current" aria-current="page">{{ $n }}</span>
+                    @else
+                        <a class="ad-page" href="{{ $complaints->url($n) }}">{{ $n }}</a>
+                    @endif
+                @endforeach
+
+                @if($complaints->hasMorePages())
+                    <a class="ad-page" href="{{ $complaints->nextPageUrl() }}">Seterusnya &rsaquo;</a>
+                @else
+                    <span class="ad-page is-off">Seterusnya &rsaquo;</span>
+                @endif
+            </div>
+        @endif
     </div>
 
 </div>
