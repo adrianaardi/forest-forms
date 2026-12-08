@@ -6,6 +6,117 @@
     <title>Aduan ICT — Admin</title>
     <link rel="stylesheet" href="{{ asset('style.css') }}">
     <link rel="icon" href="{{ asset('images/logo-icon.png')}}">
+    <style>
+        /* Page-only styles. Colours match the dashboard so one status always looks the same. */
+        .aduan-page {
+            --emerald: #0d3c26; --ink: #0f172a; --muted: #64748b; --line: #e8edf2; --soft: #f8fafc;
+            display: flex; flex-direction: column; gap: 1rem;
+        }
+        .aduan-page * { box-sizing: border-box; }
+
+        /* Heading: what this page is, how much is in it, and the two things you can do with it */
+        .ad-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+        .ad-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+        .ad-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+        .ad-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ad-btn {
+            display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer;
+            font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px;
+            border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 38px;
+        }
+        .ad-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+        .ad-btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .ad-btn-primary:hover { background: #0d4f32; color: #fff; }
+        .ad-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+        .ad-btn-danger:hover { background: #912018; border-color: #912018; color: #fff; }
+        .ad-btn:focus-visible, .ad-chip:focus-visible, .ad-search input:focus-visible, .ad-search select:focus-visible,
+        .ad-view:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+        /* Status quick filters: one click instead of a dropdown */
+        .ad-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ad-chip {
+            display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+            font-size: 13px; font-weight: 600; color: var(--muted);
+            padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--line);
+            min-height: 36px;
+        }
+        .ad-chip:hover { border-color: var(--emerald); color: var(--emerald); }
+        .ad-chip.is-active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .ad-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+        /* Search row + active filters */
+        .ad-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .ad-search input[type=text] { flex: 1 1 260px; }
+        .ad-search input[type=text], .ad-search select {
+            font: inherit; font-size: 14px; color: var(--ink); min-height: 40px; padding: 8px 12px;
+            background: #fff; border: 1px solid var(--line); border-radius: 8px; min-width: 0;
+        }
+        .ad-active { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+        .ad-pill {
+            display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #065f46;
+            border: 1px solid #a7f3d0; border-radius: 99px; padding: 3px 6px 3px 12px; font-weight: 600; font-size: 12px;
+        }
+        .ad-pill a { color: inherit; text-decoration: none; font-size: 16px; line-height: 1; padding: 0 6px; border-radius: 99px; }
+        .ad-pill a:hover { background: #a7f3d0; }
+
+        /* Selection bar appears only when rows are ticked, so "Padam" is never sitting there by accident */
+        .ad-selbar {
+            display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            background: #fef3f2; border: 1px solid #fecdca; border-radius: 10px; padding: 8px 14px; font-size: 13px;
+            color: #7a271a; font-weight: 600;
+        }
+        .ad-selbar.is-on { display: flex; }
+        .ad-selbar-actions { display: flex; gap: 8px; }
+
+        /* Table */
+        .ad-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+                   box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+        .ad-wrap { overflow-x: auto; }
+        .ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .ad-table th {
+            text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+            color: var(--muted); background: var(--soft); padding: 10px 14px; border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+        .ad-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: var(--ink); }
+        .ad-table tbody tr:last-child td { border-bottom: 0; }
+        .ad-table tbody tr.row-link { cursor: pointer; transition: background .15s ease; }
+        .ad-table tbody tr.row-link:hover { background: #f3f8f5; }
+        .ad-table .check-col { width: 40px; padding-right: 0; }
+        .ad-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--emerald); }
+
+        .ad-ticket { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ad-who strong { display: block; font-weight: 600; }
+        .ad-who span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 280px; }
+        .ad-cat { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .ad-cat i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .ad-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .ad-date small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .ad-late { color: #b42318; font-weight: 600; }
+
+        .ad-status {
+            display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+            font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 99px; border: 1px solid;
+        }
+        .ad-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .st-pending  { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .st-progress { background: #eff6ff; border-color: #bfdbfe; color: #1e5a7a; }
+        .st-vendor   { background: #f5f3ff; border-color: #ddd6fe; color: #4c3d85; }
+        .st-kiv      { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+        .st-done     { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+        .ad-view { white-space: nowrap; }
+        .ad-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+        .ad-empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+        .ad-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+                   font-size: 13px; color: var(--muted); }
+
+        @media (max-width: 700px) {
+            .ad-head h1 { font-size: 1.3rem; }
+            .ad-hide-sm { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { .ad-table tbody tr.row-link { transition: none; } }
+    </style>
 </head>
 <body>
 
@@ -13,90 +124,174 @@
 
 <x-navbar :breadcrumbs="[['label' => 'Aduan ICT', 'url' => '/admin/ict-aduan'], ['label' => 'Senarai Aduan']]" />
 
+@php
+    $listUrl = url('/admin/ict-aduan');
+    // Keep search and wilayah when a status chip is clicked; drop the paging and the dashboard shortcuts
+    $keep = request()->except(['status', 'belum', 'lewat', 'page']);
+    $chipUrl = fn ($status) => $listUrl . (($q = http_build_query(array_filter(array_merge($keep, ['status' => $status]), fn ($v) => $v !== null && $v !== ''))) ? '?' . $q : '');
+    $withoutUrl = fn (array $drop) => $listUrl . (($q = http_build_query(request()->except(array_merge($drop, ['page'])))) ? '?' . $q : '');
+
+    $chips = [
+        ''                              => ['Semua', null],
+        'Belum Selesai'                 => ['Belum Selesai', '#d99a1c'],
+        'Dalam Tindakan'                => ['Dalam Tindakan', '#3b82a6'],
+        'Tindakan Pembekal SAINS/Luar'  => ['Tindakan Pembekal', '#6d5aa6'],
+        'Tangguh/KIV'                   => ['Tangguh / KIV', '#94a3b8'],
+        'Selesai'                       => ['Selesai', '#0d7a4e'],
+    ];
+    $statusLook = [
+        'Belum Selesai'                 => ['st-pending',  'Belum Selesai'],
+        'Dalam Tindakan'                => ['st-progress', 'Dalam Tindakan'],
+        'Tindakan Pembekal SAINS/Luar'  => ['st-vendor',   'Tindakan Pembekal'],
+        'Tangguh/KIV'                   => ['st-kiv',      'Tangguh / KIV'],
+        'Selesai'                       => ['st-done',     'Selesai'],
+    ];
+    // Same colours as the dashboard's "Kategori Masalah" chart
+    $catColor = ['CPU' => '#0d3c26', 'Monitor' => '#d99a1c', 'Printer' => '#2563eb', 'Scanner' => '#7c3aed',
+                 'Perisian' => '#db2777', 'Internet' => '#0d9488', 'lain' => '#64748b'];
+    $openStatuses = ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'];
+
+    $hasFilter = request()->filled('search') || request()->filled('status') || request()->boolean('belum')
+        || request()->boolean('lewat') || request()->filled('wilayah_id') || request()->filled('wilayah');
+    $currentStatus = (string) request('status', '');
+    $noShortcut = ! request()->boolean('belum') && ! request()->boolean('lewat');
+@endphp
+
 <div class="dashboard-body">
+<div class="aduan-page">
 
-    <p class="page-heading">Senarai Aduan ICT</p>
-
-    <form method="GET" action="/admin/ict-aduan">
-        <div class="listing-toolbar">
-            <input type="text" name="search" placeholder="Cari nama, bahagian, kategori..." value="{{ request('search') }}">
-
-            <select name="status">
-                <option value="">-- Semua Status --</option>
-                <option value="Belum Selesai" {{ request('status') == 'Belum Selesai' ? 'selected' : '' }}>Belum Selesai</option>
-                <option value="Dalam Tindakan" {{ request('status') == 'Dalam Tindakan' ? 'selected' : '' }}>Dalam Tindakan</option>
-                <option value="Selesai" {{ request('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                <option value="Tindakan Pembekal SAINS/Luar" {{ request('status') == 'Tindakan Pembekal SAINS/Luar' ? 'selected' : '' }}>Tindakan Pembekal SAINS/Luar</option>
-                <option value="Tangguh/KIV" {{ request('status') == 'Tangguh/KIV' ? 'selected' : '' }}>Tangguh / KIV</option>
-            </select>
-
-            @if(Auth::user()->role === 'admin')
-                <select name="wilayah_id">
-                        <option value="">-- Pilih Wilayah --</option>
-                        @foreach($wilayahs as $wilayah)
-                            <option
-                                value="{{ $wilayah->id }}"
-                                {{ ((string) request('wilayah_id', request('wilayah')) === (string) $wilayah->id || request('wilayah') === $wilayah->nama_wilayah) ? 'selected' : '' }}>
-                                {{ $wilayah->nama_wilayah }}
-                            </option>
-                        @endforeach
-                    </select>
-            @endif
-
-            <button type="submit" class="table-btn table-btn-info">Tapis</button>
-            <a href="/admin/ict-aduan" class="table-btn table-btn-neutral">Set Semula</a>
-            <a href="{{ route('admin.ict-aduan.export', request()->query()) }}" class="table-btn table-btn-info">Eksport Excel</a>
-            <button type="button" class="table-btn table-btn-danger" id="deleteBtn" onclick="submitDelete()" disabled>Padam</button>
+    {{-- 1. Heading: title, how many, and the two page-level actions --}}
+    <div class="ad-head">
+        <div>
+            <h1>Senarai Aduan ICT</h1>
+            <p>
+                @if($complaints->total() > 0)
+                    {{ $hasFilter ? 'Dijumpai' : 'Jumlah' }} <strong>{{ $complaints->total() }}</strong> aduan
+                @else
+                    Tiada aduan
+                @endif
+            </p>
         </div>
+        <div class="ad-head-actions">
+            <a href="/admin/dashboard-ict" class="ad-btn">Dashboard</a>
+            <a href="{{ route('admin.ict-aduan.export', request()->query()) }}" class="ad-btn ad-btn-primary">Eksport Excel</a>
+        </div>
+    </div>
+
+    {{-- 2. Status quick filters --}}
+    <nav class="ad-chips" aria-label="Tapis mengikut status">
+        @foreach($chips as $value => [$label, $dot])
+            @php $active = $noShortcut && $currentStatus === (string) $value; @endphp
+            <a class="ad-chip {{ $active ? 'is-active' : '' }}" href="{{ $chipUrl($value) }}" {{ $active ? 'aria-current=page' : '' }}>
+                @if($dot)<i style="background: {{ $dot }};"></i>@endif{{ $label }}
+            </a>
+        @endforeach
+    </nav>
+
+    {{-- 3. Search (status and dashboard shortcuts are carried along) --}}
+    <form method="GET" action="/admin/ict-aduan" class="ad-search">
+        @foreach(['status', 'belum', 'lewat'] as $carry)
+            @if(request()->filled($carry))<input type="hidden" name="{{ $carry }}" value="{{ request($carry) }}">@endif
+        @endforeach
+
+        <label class="sr-only" for="q" style="position:absolute;left:-9999px;">Cari</label>
+        <input type="text" id="q" name="search" placeholder="Cari nama, bahagian atau kategori…" value="{{ request('search') }}">
+
+        @if(Auth::user()->role === 'admin')
+            <label class="sr-only" for="wil" style="position:absolute;left:-9999px;">Wilayah</label>
+            <select name="wilayah_id" id="wil" onchange="this.form.submit()">
+                <option value="">Semua Wilayah</option>
+                @foreach($wilayahs as $wilayah)
+                    <option
+                        value="{{ $wilayah->id }}"
+                        {{ ((string) request('wilayah_id', request('wilayah')) === (string) $wilayah->id || request('wilayah') === $wilayah->nama_wilayah) ? 'selected' : '' }}>
+                        {{ $wilayah->nama_wilayah }}
+                    </option>
+                @endforeach
+            </select>
+        @endif
+
+        <button type="submit" class="ad-btn">Cari</button>
+        @if($hasFilter)
+            <a href="/admin/ict-aduan" class="ad-btn">Set Semula</a>
+        @endif
     </form>
 
+    @if(request()->boolean('belum') || request()->boolean('lewat'))
+        <div class="ad-active">
+            Tapisan dari dashboard:
+            @if(request()->boolean('belum'))
+                <span class="ad-pill">Belum selesai (semua kecuali Selesai)<a href="{{ $withoutUrl(['belum']) }}" aria-label="Buang tapisan">&times;</a></span>
+            @endif
+            @if(request()->boolean('lewat'))
+                <span class="ad-pill">Lewat lebih 7 hari<a href="{{ $withoutUrl(['lewat']) }}" aria-label="Buang tapisan">&times;</a></span>
+            @endif
+        </div>
+    @endif
+
+    {{-- Delete form (unchanged behaviour) --}}
     <form id="deleteForm" method="POST" action="{{ route('admin.ict-aduan.delete') }}">
         @csrf
         <div id="deleteInputs"></div>
     </form>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table class="app-table">
-                <tr>
-                    <th class="check-col"><input type="checkbox" id="checkAll" onclick="toggleAll(this)"></th>
-                    <th>No. Rujukan</th>
-                    <th>Nama</th>
-                    <th>Bahagian</th>
-                    <th>Wilayah</th>
-                    <th>Kategori</th>
-                    <th>Tarikh</th>
-                    <th>Status</th>
-                    <th>Tindakan</th>
-                </tr>
+    {{-- 4. Appears only while rows are ticked --}}
+    <div class="ad-selbar" id="selBar" role="status" aria-live="polite">
+        <span><span id="selCount">0</span> aduan dipilih</span>
+        <span class="ad-selbar-actions">
+            <button type="button" class="ad-btn" onclick="clearSelection()">Batal pilihan</button>
+            <button type="button" class="ad-btn ad-btn-danger" id="deleteBtn" onclick="submitDelete()" disabled>Padam</button>
+        </span>
+    </div>
 
+    {{-- 5. The list. Click anywhere on a row to open it. --}}
+    <div class="ad-card">
+        <div class="ad-wrap">
+            <table class="ad-table">
+                <thead>
+                    <tr>
+                        <th class="check-col"><input type="checkbox" id="checkAll" onclick="toggleAll(this)" aria-label="Pilih semua"></th>
+                        <th>No. Rujukan</th>
+                        <th>Pengadu</th>
+                        <th class="ad-hide-sm">Wilayah</th>
+                        <th>Kategori</th>
+                        <th>Tarikh</th>
+                        <th>Status</th>
+                        <th><span class="sr-only" style="position:absolute;left:-9999px;">Tindakan</span></th>
+                    </tr>
+                </thead>
+                <tbody>
                 @forelse($complaints as $item)
-                <tr>
-                    <td><input type="checkbox" class="row-check" value="{{ $item->id }}" onchange="updateDelete()"></td>
-                    <td>{{ $item->no_tiket }}</td>
-                    <td>{{ $item->nama }}</td>
-                    <td>{{ $item->bahagian ?? '-' }}</td>
-                    <td>{{ $item->nama_wilayah ?? $item->wilayah ?? '-' }}</td>
-                    <td>{{ $item->kategori_masalah }}</td>
-                    <td>{{ \Carbon\Carbon::parse($item->tarikh_aduan)->format('d/m/Y') }}</td>
-                    <td>
-                        @if($item->status === 'Belum Selesai')
-                            <span class="badge badge-pending">Belum Selesai</span>
-                        @elseif($item->status === 'Dalam Tindakan')
-                            <span class="badge badge-progress">Dalam Tindakan</span>
-                        @elseif($item->status === 'Tindakan Pembekal SAINS/Luar')
-                            <span class="badge badge-warning">Tindakan Pembekal SAINS/Luar</span>
-                        @elseif($item->status === 'Tangguh/KIV')
-                            <span class="badge badge-kiv">Tangguh / KIV</span>
-                        @elseif($item->status === 'Selesai')
-                            <span class="badge badge-done">Selesai</span>
-                        @else
-                            <span class="badge">{{ $item->status }}</span>
-                        @endif
-                    </td>
-                    <td>
-                        <div class="table-actions">
-                            <button class="table-btn table-btn-info"
+                    @php
+                        $tarikh = \Carbon\Carbon::parse($item->tarikh_aduan);
+                        $isOpen = in_array($item->status, $openStatuses, true);
+                        $days = (int) floor(now()->startOfDay()->diffInDays($tarikh->copy()->startOfDay(), true));
+                        $late = $isOpen && $days > 7;
+                        [$stClass, $stLabel] = $statusLook[$item->status] ?? ['st-kiv', $item->status];
+                        $cat = $item->kategori_masalah;
+                    @endphp
+                    <tr class="row-link">
+                        <td class="check-col"><input type="checkbox" class="row-check" value="{{ $item->id }}" onchange="updateDelete()" aria-label="Pilih {{ $item->no_tiket }}"></td>
+                        <td class="ad-ticket">{{ $item->no_tiket }}</td>
+                        <td class="ad-who">
+                            <strong>{{ $item->nama }}</strong>
+                            <span>{{ $item->bahagian ?? '-' }}</span>
+                        </td>
+                        <td class="ad-hide-sm">{{ $item->nama_wilayah ?? $item->wilayah ?? '-' }}</td>
+                        <td>
+                            <span class="ad-cat"><i style="background: {{ $catColor[$cat] ?? '#64748b' }};"></i>{{ $cat === 'lain' ? 'Lain-lain' : $cat }}</span>
+                        </td>
+                        <td class="ad-date">
+                            {{ $tarikh->format('d/m/Y') }}
+                            @if($late)
+                                <small class="ad-late">Lewat · {{ $days }} hari</small>
+                            @elseif($isOpen)
+                                <small>{{ $days === 0 ? 'Hari ini' : $days . ' hari lalu' }}</small>
+                            @endif
+                        </td>
+                        <td><span class="ad-status {{ $stClass }}">{{ $stLabel }}</span></td>
+                        <td>
+                            <button class="ad-btn ad-view js-view"
                                 data-id="{{ $item->id }}"
                                 data-nama="{{ $item->nama }}"
                                 data-jawatan="{{ $item->jawatan ?? '-' }}"
@@ -104,7 +299,7 @@
                                 data-wilayah="{{ $item->nama_wilayah ?? $item->wilayah ?? '-' }}"
                                 data-telefon="{{ $item->telefon ?? '-' }}"
                                 data-emel="{{ $item->emel ?? '-' }}"
-                                data-tarikh="{{ \Carbon\Carbon::parse($item->tarikh_aduan)->format('d/m/Y') }}"
+                                data-tarikh="{{ $tarikh->format('d/m/Y') }}"
                                 data-masa="{{ $item->masa_aduan }}"
                                 data-kategori="{{ $item->kategori_masalah }}"
                                 data-lain="{{ $item->masalah_lain ?? '-' }}"
@@ -122,22 +317,35 @@
                                 onclick="openModalFromButton(this)">
                                 Lihat
                             </button>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
                 @empty
-                <tr>
-                    <td colspan="9" class="table-empty">Tiada rekod ditemui.</td>
-                </tr>
+                    <tr>
+                        <td colspan="8" class="ad-empty">
+                            <strong>Tiada aduan ditemui</strong>
+                            @if($hasFilter)
+                                Cuba tukar atau buang tapisan. <a href="/admin/ict-aduan">Set semula</a>
+                            @else
+                                Aduan baharu akan dipaparkan di sini.
+                            @endif
+                        </td>
+                    </tr>
                 @endforelse
+                </tbody>
             </table>
         </div>
     </div>
 
-    <div class="table-pagination">
-        {{ $complaints->links() }}
+    <div class="ad-foot">
+        <span>
+            @if($complaints->total() > 0)
+                Menunjukkan {{ $complaints->firstItem() }}–{{ $complaints->lastItem() }} daripada {{ $complaints->total() }}
+            @endif
+        </span>
+        <div class="table-pagination">{{ $complaints->links() }}</div>
     </div>
 
+</div>
 </div>
 
 <x-footer />
@@ -421,7 +629,33 @@ function updateDelete() {
     });
 
     deleteBtn.disabled = !anyChecked;
+
+    // selection bar: shown only while something is ticked
+    const count = deleteInputsContainer.children.length;
+    document.getElementById('selCount').textContent = count;
+    document.getElementById('selBar').classList.toggle('is-on', anyChecked);
+
+    const all = document.getElementById('checkAll');
+    all.checked = rowCheckboxes.length > 0 && count === rowCheckboxes.length;
+    all.indeterminate = count > 0 && count < rowCheckboxes.length;
 }
+
+function clearSelection() {
+    document.querySelectorAll('.row-check').forEach(c => c.checked = false);
+    updateDelete();
+}
+
+// Click anywhere on a row to open it (ticking a box or pressing a button still works on its own)
+document.querySelectorAll('tr.row-link').forEach(row => {
+    row.addEventListener('click', e => {
+        if (e.target.closest('input, button, a, label')) return;
+        const btn = row.querySelector('.js-view');
+        if (btn) btn.click();
+    });
+});
+
+// Esc closes the popup
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 // 3. Handles clicking the actual "Padam" button
 function submitDelete() {
