@@ -181,6 +181,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/ict-aduan/export', [DashboardController::class, 'exportIct'])->name('ict-aduan.export');
     Route::get('/ict-aduan/{id}', [DashboardController::class, 'ictAduanDetail'])->name('ict-aduan.detail');
     Route::post('/ict-aduan/{id}/status', [DashboardController::class, 'updateIctStatus'])->name('ict-aduan.status');
+    Route::post('/ict-aduan/{id}/maklumat', [DashboardController::class, 'updateIctInfo'])->name('ict-aduan.info');
     Route::post('/ict-aduan/delete', [DashboardController::class, 'deleteIct'])->name('ict-aduan.delete');
 
     // Portal Upload Management

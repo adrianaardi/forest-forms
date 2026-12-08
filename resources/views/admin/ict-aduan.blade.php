@@ -122,6 +122,33 @@
         .lst-page.is-current { background: var(--emerald); border-color: var(--emerald); color: #fff; }
         .lst-page.is-off { color: #cbd5e1; background: transparent; border-color: transparent; }
 
+        /* Edit mode in the popup */
+        .lst-modal-tools { display: flex; align-items: center; gap: 10px; }
+        .edit-only { display: none; }
+        .is-editing .edit-only { display: block; }
+        .is-editing .lst-edit-actions { display: flex; }
+        .is-editing .view-only { display: none !important; }
+        .lst-input {
+            width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
+            border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; min-height: 40px;
+        }
+        textarea.lst-input { resize: vertical; min-height: 96px; }
+        .lst-input:focus-visible { outline: 2px solid var(--emerald); outline-offset: 1px; border-color: var(--emerald); }
+        .lst-input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+        .lst-edit-note { font-size: 13px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0;
+                         border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+        .lst-errors { background: #fef3f2; border: 1px solid #fecdca; color: #7a271a; border-radius: 8px;
+                      padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+        .lst-errors ul { margin: 6px 0 0 18px; }
+        .lst-edit-actions { display: none; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+        .lst-edit-actions.edit-only { display: none; }
+        .is-editing .lst-edit-actions.edit-only { display: flex; }
+        .lst-toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
+            background: #0d3c26; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15,23,42,.25);
+        }
+
         @media (max-width: 700px) {
             .lst-head h1 { font-size: 1.3rem; }
             .lst-hide-sm { display: none; }
@@ -311,6 +338,8 @@
                                 data-telefon="{{ $item->telefon ?? '-' }}"
                                 data-emel="{{ $item->emel ?? '-' }}"
                                 data-tarikh="{{ $tarikh->format('d/m/Y') }}"
+                                data-tarikh_raw="{{ $tarikh->format('Y-m-d') }}"
+                                data-wilayah_id="{{ $item->wilayah_id ?? '' }}"
                                 data-masa="{{ $item->masa_aduan }}"
                                 data-kategori="{{ $item->kategori_masalah }}"
                                 data-lain="{{ $item->masalah_lain ?? '-' }}"
@@ -394,32 +423,57 @@
     <div class="ticket-modal">
         <div class="ticket-modal-header">
             <h3>Borang Aduan Baikpulih ICT / Digital</h3>
-            <button class="ticket-modal-close" onclick="closeModal()">&times;</button>
+            <div class="lst-modal-tools">
+                <button type="button" class="lst-btn view-only" id="editBtn" onclick="startEdit()">&#9998; Edit</button>
+                <button class="ticket-modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
+            </div>
         </div>
 
         <div class="ticket-modal-body">
+
+            <div id="editErrors" class="lst-errors" role="alert" hidden></div>
+            <p class="lst-edit-note edit-only">Anda sedang menyunting maklumat aduan. Tekan <strong>Simpan Perubahan</strong> untuk menyimpan ke pangkalan data.</p>
 
             <div class="detail-group">
                 <div class="detail-section-label">Bahagian A — Maklumat Pengadu</div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>Nama</label><p id="d-nama"></p></div>
-                    <div class="detail-field"><label>Jawatan</label><p id="d-jawatan"></p></div>
+                    <div class="detail-field"><label for="e-nama">Nama</label><p id="d-nama" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="nama" id="e-nama" form="editInfoForm" maxlength="255" required></div>
+                    <div class="detail-field"><label for="e-jawatan">Jawatan</label><p id="d-jawatan" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="jawatan" id="e-jawatan" form="editInfoForm" maxlength="255"></div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>Bahagian / Unit</label><p id="d-bahagian"></p></div>
-                    <div class="detail-field"><label>Pejabat</label><p id="d-wilayah"></p></div>
+                    <div class="detail-field"><label for="e-bahagian">Bahagian / Unit</label><p id="d-bahagian" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="bahagian" id="e-bahagian" form="editInfoForm" maxlength="255" list="bahagianList" autocomplete="off"></div>
+                    <div class="detail-field"><label for="e-wilayah">Pejabat</label>
+                        @if(Auth::user()->role === 'sub_admin')
+                            <p id="d-wilayah"></p>
+                        @else
+                            <p id="d-wilayah" class="view-only"></p>
+                            <select class="lst-input edit-only" name="wilayah_id" id="e-wilayah" form="editInfoForm">
+                                <option value="">(Kekal seperti sedia ada)</option>
+                                @foreach($wilayahs as $w)
+                                    <option value="{{ $w->id }}">{{ $w->nama_wilayah }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>No Telefon</label><p id="d-telefon"></p></div>
-                    <div class="detail-field"><label>Email</label><p id="d-emel"></p></div>
+                    <div class="detail-field"><label for="e-telefon">No Telefon</label><p id="d-telefon" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="telefon" id="e-telefon" form="editInfoForm" maxlength="50"></div>
+                    <div class="detail-field"><label for="e-emel">Email</label><p id="d-emel" class="view-only"></p>
+                        <input class="lst-input edit-only" type="email" name="emel" id="e-emel" form="editInfoForm" maxlength="255"></div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>Tarikh Aduan</label><p id="d-tarikh"></p></div>
-                    <div class="detail-field"><label>Masa Aduan</label><p id="d-masa"></p></div>
+                    <div class="detail-field"><label for="e-tarikh">Tarikh Aduan</label><p id="d-tarikh" class="view-only"></p>
+                        <input class="lst-input edit-only" type="date" name="tarikh_aduan" id="e-tarikh" form="editInfoForm" required></div>
+                    <div class="detail-field"><label for="e-masa">Masa Aduan</label><p id="d-masa" class="view-only"></p>
+                        <input class="lst-input edit-only" type="time" step="1" name="masa_aduan" id="e-masa" form="editInfoForm"></div>
                 </div>
             </div>
 
@@ -427,18 +481,31 @@
                 <div class="detail-section-label">Bahagian B — Maklumat Kerosakan</div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>Kategori Masalah</label><p id="d-kategori"></p></div>
-                    <div class="detail-field"><label>Masalah Lain-lain</label><p id="d-lain"></p></div>
+                    <div class="detail-field"><label for="e-kategori">Kategori Masalah</label><p id="d-kategori" class="view-only"></p>
+                        <select class="lst-input edit-only" name="kategori_masalah" id="e-kategori" form="editInfoForm" onchange="syncEditCategory()" required>
+                            <option value="CPU">CPU</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="Printer">Printer</option>
+                            <option value="Scanner">Scanner</option>
+                            <option value="Perisian">Perisian</option>
+                            <option value="Internet">Internet</option>
+                            <option value="lain">Lain-lain</option>
+                        </select></div>
+                    <div class="detail-field"><label for="e-lain">Masalah Lain-lain</label><p id="d-lain" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="masalah_lain" id="e-lain" form="editInfoForm" maxlength="255"></div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-field"><label>No. Siri</label><p id="d-no_siri"></p></div>
-                    <div class="detail-field"><label>Jenama</label><p id="d-jenama"></p></div>
+                    <div class="detail-field"><label for="e-no_siri">No. Siri</label><p id="d-no_siri" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="no_siri" id="e-no_siri" form="editInfoForm" maxlength="255"></div>
+                    <div class="detail-field"><label for="e-jenama">Jenama</label><p id="d-jenama" class="view-only"></p>
+                        <input class="lst-input edit-only" type="text" name="jenama" id="e-jenama" form="editInfoForm" maxlength="255"></div>
                 </div>
 
                 <div class="detail-field detail-field-spaced">
-                    <label>Keterangan Kerosakan</label>
-                    <p id="d-keterangan" class="text-pre-wrap"></p>
+                    <label for="e-keterangan">Keterangan Kerosakan</label>
+                    <p id="d-keterangan" class="text-pre-wrap view-only"></p>
+                    <textarea class="lst-input edit-only" name="keterangan_kerosakan" id="e-keterangan" form="editInfoForm" rows="4" maxlength="5000"></textarea>
                 </div>
 
                 <div class="detail-field detail-field-spaced">
@@ -447,7 +514,12 @@
                 </div>
             </div>
 
-            <div class="detail-group">
+            <div class="lst-edit-actions edit-only">
+                <button type="button" class="lst-btn" onclick="cancelEdit()">Batal</button>
+                <button type="submit" form="editInfoForm" class="lst-btn lst-btn-primary" id="saveInfoBtn">Simpan Perubahan</button>
+            </div>
+
+            <div class="detail-group view-only">
                 <div class="detail-section-label">Bahagian C — Tindakan / Penyelesaian</div>
 
                 <!-- CURRENT STATUS -->
@@ -532,6 +604,26 @@
     </div>
 </div>
 
+<!-- EDIT DETAILS FORM (the inputs in the popup point to it with form="editInfoForm") -->
+<form id="editInfoForm" method="POST" onsubmit="return saveInfo(event)" novalidate>
+    @csrf
+</form>
+
+<datalist id="bahagianList">
+    @foreach([
+        'Director Office', 'Deputy Director (Development & Forest Conservation) Office', 'Deputy Director (Forest Management) Office',
+        'Integrity & Internal Audit Unit', 'Strategic Planning Unit', 'Corporate & Service Modernization Unit', 'Geopark Management Unit',
+        'Legal & Advisory Unit', 'Management Services Division', 'Project Development Division', 'Revenue & Data Management Division',
+        'Social Forestry Division', 'International Affairs Division', 'Planning & Management Division', 'Licensing Division',
+        'Forest Technology & Geospatial Division', 'Restoration & Industrial Forest Division', 'Industrial Forest Research Centre (IFRC)',
+        'Constitution and Conservation Division', 'Preventive & Enforcement Division', 'Research & Development Division',
+    ] as $b)
+        <option value="{{ $b }}"></option>
+    @endforeach
+</datalist>
+
+<div id="lstToast" class="lst-toast" role="status" aria-live="polite" hidden></div>
+
 <!-- STATUS FORM -->
 <form id="statusForm" method="POST" class="is-hidden">
     @csrf
@@ -540,10 +632,22 @@
 
 <script>
 var currentId = null;
+var currentBtn = null;
+var editDirty = false;
+
+function modalBox() { return document.querySelector('#modalOverlay .ticket-modal'); }
+function isEditing() { return modalBox().classList.contains('is-editing'); }
 
 function openModalFromButton(btn) {
 
     currentId = btn.dataset.id;
+    currentBtn = btn;
+
+    // always open in read-only mode
+    modalBox().classList.remove('is-editing');
+    editDirty = false;
+    document.getElementById('editErrors').hidden = true;
+    document.getElementById('editInfoForm').action = `/admin/ict-aduan/${currentId}/maklumat`;
 
     document.getElementById('d-nama').textContent = btn.dataset.nama;
     document.getElementById('d-jawatan').textContent = btn.dataset.jawatan;
@@ -627,12 +731,131 @@ function toggleSupplierSection() {
 }
 
 function closeModal() {
+    if (isEditing() && editDirty && !confirm('Buang perubahan yang belum disimpan?')) return;
+    modalBox().classList.remove('is-editing');
     document.getElementById('modalOverlay').classList.remove('active');
 }
 
 function closeOnOverlay(e) {
-    if (e.target === document.getElementById('modalOverlay')) closeModal();
+    // while editing, a stray click outside the popup must not throw the changes away
+    if (e.target === document.getElementById('modalOverlay') && !isEditing()) closeModal();
 }
+
+/* ---------- edit the complaint details ---------- */
+function blankDash(v) { return (v === undefined || v === null || v === '-') ? '' : v; }
+
+function startEdit() {
+    const d = currentBtn.dataset;
+    const set = (id, v) => { document.getElementById(id).value = blankDash(v); };
+
+    set('e-nama', d.nama);
+    set('e-jawatan', d.jawatan);
+    set('e-bahagian', d.bahagian);
+    set('e-telefon', d.telefon);
+    set('e-emel', d.emel);
+    set('e-tarikh', d.tarikh_raw);
+    set('e-masa', blankDash(d.masa).substring(0, 8));
+    set('e-kategori', d.kategori);
+    set('e-lain', d.lain);
+    set('e-no_siri', d.no_siri);
+    set('e-jenama', d.jenama);
+    set('e-keterangan', d.keterangan);
+
+    // office: pick the matching wilayah, otherwise keep the current one
+    const wil = document.getElementById('e-wilayah');
+    if (wil) {
+        wil.value = d.wilayah_id || '';
+        if (!wil.value) {
+            [...wil.options].forEach(o => { if (o.text.trim() === d.wilayah) wil.value = o.value; });
+        }
+    }
+
+    syncEditCategory();
+    document.getElementById('editErrors').hidden = true;
+    editDirty = false;
+    modalBox().classList.add('is-editing');
+    document.getElementById('e-nama').focus();
+}
+
+function cancelEdit() {
+    if (editDirty && !confirm('Buang perubahan yang belum disimpan?')) return;
+    modalBox().classList.remove('is-editing');
+    document.getElementById('editErrors').hidden = true;
+    editDirty = false;
+}
+
+// serial number / brand only matter for CPU, "other problem" only for Lain-lain
+function syncEditCategory() {
+    const k = document.getElementById('e-kategori').value;
+    document.getElementById('e-no_siri').disabled = k !== 'CPU';
+    document.getElementById('e-jenama').disabled = k !== 'CPU';
+    document.getElementById('e-lain').disabled = k !== 'lain';
+}
+
+function showEditErrors(messages) {
+    const box = document.getElementById('editErrors');
+    box.innerHTML = '';
+    const title = document.createElement('strong');
+    title.textContent = 'Perubahan belum disimpan:';
+    box.appendChild(title);
+    const ul = document.createElement('ul');
+    messages.forEach(m => { const li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+    box.appendChild(ul);
+    box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
+}
+
+function saveInfo(e) {
+    e.preventDefault();
+    const form = document.getElementById('editInfoForm');
+    const btn = document.getElementById('saveInfoBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan…';
+
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin'
+    })
+    .then(res => res.json().catch(() => ({})).then(data => ({ res, data })))
+    .then(({ res, data }) => {
+        if (res.ok && data.ok) {
+            editDirty = false;
+            try { sessionStorage.setItem('lstToast', data.message || 'Berjaya disimpan.'); } catch (err) {}
+            window.location.reload();
+            return;
+        }
+        if (res.status === 422 && data.errors) {
+            showEditErrors(Object.values(data.errors).flat());
+        } else if (res.status === 403) {
+            showEditErrors([data.message || 'Anda tidak dibenarkan mengemaskini aduan ini.']);
+        } else if (res.status === 419) {
+            showEditErrors(['Sesi telah tamat. Sila muat semula halaman dan log masuk semula.']);
+        } else {
+            showEditErrors(['Gagal menyimpan (kod ' + res.status + '). Cuba lagi.']);
+        }
+    })
+    .catch(() => showEditErrors(['Tiada sambungan ke pelayan. Semak internet dan cuba lagi.']))
+    .finally(() => { btn.disabled = false; btn.textContent = 'Simpan Perubahan'; });
+
+    return false;
+}
+
+document.getElementById('editInfoForm').addEventListener('input', () => { editDirty = true; });
+// inputs live outside the form element (form="editInfoForm"), so listen on the popup too
+modalBox().addEventListener('input', e => { if (e.target.matches('.lst-input')) editDirty = true; });
+
+// show "saved" after the page reloads
+try {
+    const msg = sessionStorage.getItem('lstToast');
+    if (msg) {
+        sessionStorage.removeItem('lstToast');
+        const t = document.getElementById('lstToast');
+        t.textContent = msg; t.hidden = false;
+        setTimeout(() => { t.hidden = true; }, 3500);
+    }
+} catch (err) {}
 
 // 1. Handles the main header checkbox (Check/Uncheck all rows)
 function toggleAll(masterCheckbox) {
@@ -694,7 +917,10 @@ document.querySelectorAll('tr.row-link').forEach(row => {
 });
 
 // Esc closes the popup
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (isEditing()) cancelEdit(); else closeModal();
+});
 
 // 3. Handles clicking the actual "Padam" button
 function submitDelete() {
