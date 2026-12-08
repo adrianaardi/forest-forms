@@ -13,109 +13,120 @@
             display: flex; flex-direction: column; gap: 1rem;
         }
         .aduan-page * { box-sizing: border-box; }
+        .aduan-page > * { flex-shrink: 0; }
 
         /* Heading: what this page is, how much is in it, and the two things you can do with it */
-        .ad-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
-        .ad-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
-        .ad-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-        .ad-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .ad-btn {
+        .lst-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+        .lst-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+        .lst-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+        .lst-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .lst-btn {
             display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer;
             font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px;
             border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 38px;
         }
-        .ad-btn:hover { border-color: var(--emerald); color: var(--emerald); }
-        .ad-btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-        .ad-btn-primary:hover { background: #0d4f32; color: #fff; }
-        .ad-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
-        .ad-btn-danger:hover { background: #912018; border-color: #912018; color: #fff; }
-        .ad-btn:focus-visible, .ad-chip:focus-visible, .ad-search input:focus-visible, .ad-search select:focus-visible,
-        .ad-view:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+        .lst-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+        .lst-btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .lst-btn-primary:hover { background: #0d4f32; color: #fff; }
+        .lst-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+        .lst-btn-danger:hover { background: #912018; border-color: #912018; color: #fff; }
+        .lst-btn:focus-visible, .lst-chip:focus-visible, .lst-search input:focus-visible, .lst-search select:focus-visible,
+        .lst-view:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 
         /* Status quick filters: one click instead of a dropdown */
-        .ad-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-        .ad-chip {
+        .lst-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .lst-chip {
             display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
             font-size: 13px; font-weight: 600; color: var(--muted);
             padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--line);
             min-height: 36px;
         }
-        .ad-chip:hover { border-color: var(--emerald); color: var(--emerald); }
-        .ad-chip.is-active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-        .ad-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .lst-chip:hover { border-color: var(--emerald); color: var(--emerald); }
+        .lst-chip.is-active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .lst-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
         /* Search row + active filters */
-        .ad-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .ad-search input[type=text] { flex: 1 1 260px; }
-        .ad-search input[type=text], .ad-search select {
+        .lst-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .lst-search input[type=text] { flex: 1 1 260px; }
+        .lst-search input[type=text], .lst-search select {
             font: inherit; font-size: 14px; color: var(--ink); min-height: 40px; padding: 8px 12px;
             background: #fff; border: 1px solid var(--line); border-radius: 8px; min-width: 0;
         }
-        .ad-active { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
-        .ad-pill {
+        .lst-active { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+        .lst-pill {
             display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #065f46;
             border: 1px solid #a7f3d0; border-radius: 99px; padding: 3px 6px 3px 12px; font-weight: 600; font-size: 12px;
         }
-        .ad-pill a { color: inherit; text-decoration: none; font-size: 16px; line-height: 1; padding: 0 6px; border-radius: 99px; }
-        .ad-pill a:hover { background: #a7f3d0; }
+        .lst-pill a { color: inherit; text-decoration: none; font-size: 16px; line-height: 1; padding: 0 6px; border-radius: 99px; }
+        .lst-pill a:hover { background: #a7f3d0; }
 
         /* Selection bar appears only when rows are ticked, so "Padam" is never sitting there by accident */
-        .ad-selbar {
+        .lst-selbar {
             display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
             background: #fef3f2; border: 1px solid #fecdca; border-radius: 10px; padding: 8px 14px; font-size: 13px;
             color: #7a271a; font-weight: 600;
         }
-        .ad-selbar.is-on { display: flex; }
-        .ad-selbar-actions { display: flex; gap: 8px; }
+        .lst-selbar.is-on { display: flex; }
+        .lst-selbar-actions { display: flex; gap: 8px; }
 
         /* Table */
-        .ad-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        .lst-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
                    box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
-        .ad-wrap { overflow-x: auto; }
-        .ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .ad-table th {
+        .lst-wrap { overflow-x: auto; }
+        .lst-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .lst-table th {
             text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
             color: var(--muted); background: var(--soft); padding: 10px 14px; border-bottom: 1px solid var(--line);
             white-space: nowrap;
         }
-        .ad-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: var(--ink); }
-        .ad-table tbody tr:last-child td { border-bottom: 0; }
-        .ad-table tbody tr.row-link { cursor: pointer; transition: background .15s ease; }
-        .ad-table tbody tr.row-link:hover { background: #f3f8f5; }
-        .ad-table .check-col { width: 40px; padding-right: 0; }
-        .ad-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--emerald); }
+        .lst-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: var(--ink); }
+        .lst-table tbody tr:last-child td { border-bottom: 0; }
+        .lst-table tbody tr.row-link { cursor: pointer; transition: background .15s ease; }
+        .lst-table tbody tr.row-link:hover { background: #f3f8f5; }
+        .lst-table .check-col { width: 40px; padding-right: 0; }
+        .lst-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--emerald); }
 
-        .ad-ticket { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .ad-who strong { display: block; font-weight: 600; }
-        .ad-who span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 280px; }
-        .ad-cat { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-        .ad-cat i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-        .ad-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .ad-date small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .ad-late { color: #b42318; font-weight: 600; }
+        .lst-ticket { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lst-who strong { display: block; font-weight: 600; }
+        .lst-who span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 280px; }
+        .lst-cat { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .lst-cat i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .lst-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .lst-date small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .lst-late { color: #b42318; font-weight: 600; }
 
-        .ad-status {
+        .lst-status {
             display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
             font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 99px; border: 1px solid;
         }
-        .ad-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .lst-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
         .st-pending  { background: #fffbeb; border-color: #fde68a; color: #92400e; }
         .st-progress { background: #eff6ff; border-color: #bfdbfe; color: #1e5a7a; }
         .st-vendor   { background: #f5f3ff; border-color: #ddd6fe; color: #4c3d85; }
         .st-kiv      { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
         .st-done     { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
 
-        .ad-view { white-space: nowrap; }
-        .ad-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
-        .ad-empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
-        .ad-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+        .lst-view { white-space: nowrap; }
+        .lst-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+        .lst-empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+        .lst-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
                    font-size: 13px; color: var(--muted); }
 
-        @media (max-width: 700px) {
-            .ad-head h1 { font-size: 1.3rem; }
-            .ad-hide-sm { display: none; }
+        .lst-pager { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .lst-page {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px;
+            padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+            color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600;
         }
-        @media (prefers-reduced-motion: reduce) { .ad-table tbody tr.row-link { transition: none; } }
+        a.lst-page:hover { border-color: var(--emerald); color: var(--emerald); }
+        .lst-page.is-current { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .lst-page.is-off { color: #cbd5e1; background: transparent; border-color: transparent; }
+
+        @media (max-width: 700px) {
+            .lst-head h1 { font-size: 1.3rem; }
+            .lst-hide-sm { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { .lst-table tbody tr.row-link { transition: none; } }
     </style>
 </head>
 <body>
@@ -161,7 +172,7 @@
 <div class="aduan-page">
 
     {{-- 1. Heading: title, how many, and the two page-level actions --}}
-    <div class="ad-head">
+    <div class="lst-head">
         <div>
             <h1>Senarai Aduan ICT</h1>
             <p>
@@ -172,24 +183,24 @@
                 @endif
             </p>
         </div>
-        <div class="ad-head-actions">
-            <a href="/admin/dashboard-ict" class="ad-btn">Dashboard</a>
-            <a href="{{ route('admin.ict-aduan.export', request()->query()) }}" class="ad-btn ad-btn-primary">Eksport Excel</a>
+        <div class="lst-head-actions">
+            <a href="/admin/dashboard-ict" class="lst-btn">Dashboard</a>
+            <a href="{{ route('admin.ict-aduan.export', request()->query()) }}" class="lst-btn lst-btn-primary">Eksport Excel</a>
         </div>
     </div>
 
     {{-- 2. Status quick filters --}}
-    <nav class="ad-chips" aria-label="Tapis mengikut status">
+    <div class="lst-chips" role="group" aria-label="Tapis mengikut status">
         @foreach($chips as $value => [$label, $dot])
             @php $active = $noShortcut && $currentStatus === (string) $value; @endphp
-            <a class="ad-chip {{ $active ? 'is-active' : '' }}" href="{{ $chipUrl($value) }}" {{ $active ? 'aria-current=page' : '' }}>
+            <a class="lst-chip {{ $active ? 'is-active' : '' }}" href="{{ $chipUrl($value) }}" {{ $active ? 'aria-current=page' : '' }}>
                 @if($dot)<i style="background: {{ $dot }};"></i>@endif{{ $label }}
             </a>
         @endforeach
-    </nav>
+    </div>
 
     {{-- 3. Search (status and dashboard shortcuts are carried along) --}}
-    <form method="GET" action="/admin/ict-aduan" class="ad-search">
+    <form method="GET" action="/admin/ict-aduan" class="lst-search">
         @foreach(['status', 'belum', 'lewat'] as $carry)
             @if(request()->filled($carry))<input type="hidden" name="{{ $carry }}" value="{{ request($carry) }}">@endif
         @endforeach
@@ -211,20 +222,20 @@
             </select>
         @endif
 
-        <button type="submit" class="ad-btn">Cari</button>
+        <button type="submit" class="lst-btn">Cari</button>
         @if($hasFilter)
-            <a href="/admin/ict-aduan" class="ad-btn">Set Semula</a>
+            <a href="/admin/ict-aduan" class="lst-btn">Set Semula</a>
         @endif
     </form>
 
     @if(request()->boolean('belum') || request()->boolean('lewat'))
-        <div class="ad-active">
+        <div class="lst-active">
             Tapisan dari dashboard:
             @if(request()->boolean('belum'))
-                <span class="ad-pill">Belum selesai (semua kecuali Selesai)<a href="{{ $withoutUrl(['belum']) }}" aria-label="Buang tapisan">&times;</a></span>
+                <span class="lst-pill">Belum selesai (semua kecuali Selesai)<a href="{{ $withoutUrl(['belum']) }}" aria-label="Buang tapisan">&times;</a></span>
             @endif
             @if(request()->boolean('lewat'))
-                <span class="ad-pill">Lewat lebih 7 hari<a href="{{ $withoutUrl(['lewat']) }}" aria-label="Buang tapisan">&times;</a></span>
+                <span class="lst-pill">Lewat lebih 7 hari<a href="{{ $withoutUrl(['lewat']) }}" aria-label="Buang tapisan">&times;</a></span>
             @endif
         </div>
     @endif
@@ -236,24 +247,24 @@
     </form>
 
     {{-- 4. Appears only while rows are ticked --}}
-    <div class="ad-selbar" id="selBar" role="status" aria-live="polite">
+    <div class="lst-selbar" id="selBar" role="status" aria-live="polite">
         <span><span id="selCount">0</span> aduan dipilih</span>
-        <span class="ad-selbar-actions">
-            <button type="button" class="ad-btn" onclick="clearSelection()">Batal pilihan</button>
-            <button type="button" class="ad-btn ad-btn-danger" id="deleteBtn" onclick="submitDelete()" disabled>Padam</button>
+        <span class="lst-selbar-actions">
+            <button type="button" class="lst-btn" onclick="clearSelection()">Batal pilihan</button>
+            <button type="button" class="lst-btn lst-btn-danger" id="deleteBtn" onclick="submitDelete()" disabled>Padam</button>
         </span>
     </div>
 
     {{-- 5. The list. Click anywhere on a row to open it. --}}
-    <div class="ad-card">
-        <div class="ad-wrap">
-            <table class="ad-table">
+    <div class="lst-card">
+        <div class="lst-wrap">
+            <table class="lst-table">
                 <thead>
                     <tr>
                         <th class="check-col"><input type="checkbox" id="checkAll" onclick="toggleAll(this)" aria-label="Pilih semua"></th>
                         <th>No. Rujukan</th>
                         <th>Pengadu</th>
-                        <th class="ad-hide-sm">Wilayah</th>
+                        <th class="lst-hide-sm">Wilayah</th>
                         <th>Kategori</th>
                         <th>Tarikh</th>
                         <th>Status</th>
@@ -272,26 +283,26 @@
                     @endphp
                     <tr class="row-link">
                         <td class="check-col"><input type="checkbox" class="row-check" value="{{ $item->id }}" onchange="updateDelete()" aria-label="Pilih {{ $item->no_tiket }}"></td>
-                        <td class="ad-ticket">{{ $item->no_tiket }}</td>
-                        <td class="ad-who">
+                        <td class="lst-ticket">{{ $item->no_tiket }}</td>
+                        <td class="lst-who">
                             <strong>{{ $item->nama }}</strong>
                             <span>{{ $item->bahagian ?? '-' }}</span>
                         </td>
-                        <td class="ad-hide-sm">{{ $item->nama_wilayah ?? $item->wilayah ?? '-' }}</td>
+                        <td class="lst-hide-sm">{{ $item->nama_wilayah ?? $item->wilayah ?? '-' }}</td>
                         <td>
-                            <span class="ad-cat"><i style="background: {{ $catColor[$cat] ?? '#64748b' }};"></i>{{ $cat === 'lain' ? 'Lain-lain' : $cat }}</span>
+                            <span class="lst-cat"><i style="background: {{ $catColor[$cat] ?? '#64748b' }};"></i>{{ $cat === 'lain' ? 'Lain-lain' : $cat }}</span>
                         </td>
-                        <td class="ad-date">
+                        <td class="lst-date">
                             {{ $tarikh->format('d/m/Y') }}
                             @if($late)
-                                <small class="ad-late">Lewat · {{ $days }} hari</small>
+                                <small class="lst-late">Lewat · {{ $days }} hari</small>
                             @elseif($isOpen)
                                 <small>{{ $days === 0 ? 'Hari ini' : $days . ' hari lalu' }}</small>
                             @endif
                         </td>
-                        <td><span class="ad-status {{ $stClass }}">{{ $stLabel }}</span></td>
+                        <td><span class="lst-status {{ $stClass }}">{{ $stLabel }}</span></td>
                         <td>
-                            <button class="ad-btn ad-view js-view"
+                            <button class="lst-btn lst-view js-view"
                                 data-id="{{ $item->id }}"
                                 data-nama="{{ $item->nama }}"
                                 data-jawatan="{{ $item->jawatan ?? '-' }}"
@@ -321,7 +332,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="ad-empty">
+                        <td colspan="8" class="lst-empty">
                             <strong>Tiada aduan ditemui</strong>
                             @if($hasFilter)
                                 Cuba tukar atau buang tapisan. <a href="/admin/ict-aduan">Set semula</a>
@@ -336,13 +347,41 @@
         </div>
     </div>
 
-    <div class="ad-foot">
+    <div class="lst-foot">
         <span>
             @if($complaints->total() > 0)
                 Menunjukkan {{ $complaints->firstItem() }}–{{ $complaints->lastItem() }} daripada {{ $complaints->total() }}
             @endif
         </span>
-        <div class="table-pagination">{{ $complaints->links() }}</div>
+        @if($complaints->hasPages())
+            @php
+                $cur = $complaints->currentPage();
+                $last = $complaints->lastPage();
+                $pages = collect(range(1, $last))->filter(fn ($n) => $n === 1 || $n === $last || abs($n - $cur) <= 2)->values();
+            @endphp
+            <div class="lst-pager" role="group" aria-label="Halaman">
+                @if($complaints->onFirstPage())
+                    <span class="lst-page is-off">&lsaquo; Sebelum</span>
+                @else
+                    <a class="lst-page" href="{{ $complaints->previousPageUrl() }}">&lsaquo; Sebelum</a>
+                @endif
+
+                @foreach($pages as $i => $n)
+                    @if($i > 0 && $n - $pages[$i - 1] > 1)<span class="lst-page is-off">&hellip;</span>@endif
+                    @if($n === $cur)
+                        <span class="lst-page is-current" aria-current="page">{{ $n }}</span>
+                    @else
+                        <a class="lst-page" href="{{ $complaints->url($n) }}">{{ $n }}</a>
+                    @endif
+                @endforeach
+
+                @if($complaints->hasMorePages())
+                    <a class="lst-page" href="{{ $complaints->nextPageUrl() }}">Seterusnya &rsaquo;</a>
+                @else
+                    <span class="lst-page is-off">Seterusnya &rsaquo;</span>
+                @endif
+            </div>
+        @endif
     </div>
 
 </div>
