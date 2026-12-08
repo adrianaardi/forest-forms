@@ -367,6 +367,81 @@ class DashboardController extends Controller
         return view('admin.portal-upload-detail', compact('item'));
     }
 
+    /**
+     * Edit the complaint details (complainant + fault info) from the "Lihat" popup.
+     * Status and supplier details are handled separately by updateIctStatus().
+     */
+    public function updateIctInfo(Request $request, $id)
+    {
+        $user = Auth::user();
+        $aduan = BorangAduanKerosakan::findOrFail($id);
+
+        // A regional (sub_admin) account may only edit complaints from its own wilayah,
+        // the same rule the complaint list already applies.
+        if ($user->role === 'sub_admin') {
+            $wilayah = Wilayah::find($user->wilayah_id);
+
+            if ($user->wilayah_id || $wilayah) {
+                $own = ($user->wilayah_id && (int) $aduan->wilayah_id === (int) $user->wilayah_id)
+                    || ($wilayah && $aduan->wilayah === $wilayah->nama_wilayah);
+
+                abort_unless($own, 403, 'Anda tidak dibenarkan mengemaskini aduan wilayah lain.');
+            }
+        }
+
+        $validated = $request->validate([
+            'nama'                 => 'required|string|max:255',
+            'jawatan'              => 'nullable|string|max:255',
+            'bahagian'             => 'nullable|string|max:255',
+            'wilayah_id'           => 'nullable|exists:wilayahs,id',
+            'telefon'              => 'nullable|string|max:50',
+            'emel'                 => 'nullable|email|max:255',
+            'tarikh_aduan'         => 'required|date',
+            'masa_aduan'           => 'nullable|date_format:H:i,H:i:s',
+            'kategori_masalah'     => 'required|in:CPU,Monitor,Printer,Scanner,Perisian,Internet,lain',
+            'masalah_lain'         => 'nullable|string|max:255',
+            'no_siri'              => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
+            'jenama'               => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
+            'keterangan_kerosakan' => 'nullable|string|max:5000',
+        ], [
+            'nama.required'          => 'Nama diperlukan.',
+            'emel.email'             => 'Format emel tidak sah.',
+            'tarikh_aduan.required'  => 'Tarikh aduan diperlukan.',
+            'tarikh_aduan.date'      => 'Tarikh aduan tidak sah.',
+            'masa_aduan.date_format' => 'Masa aduan tidak sah.',
+            'no_siri.required_if'    => 'No. Siri diperlukan untuk aduan CPU.',
+            'jenama.required_if'     => 'Jenama diperlukan untuk aduan CPU.',
+        ]);
+
+        // Serial number / brand only apply to CPU; "other problem" text only to Lain-lain
+        if ($validated['kategori_masalah'] !== 'CPU') {
+            $validated['no_siri'] = null;
+            $validated['jenama']  = null;
+        }
+        if ($validated['kategori_masalah'] !== 'lain') {
+            $validated['masalah_lain'] = null;
+        }
+
+        if (!empty($validated['masa_aduan']) && strlen($validated['masa_aduan']) === 5) {
+            $validated['masa_aduan'] .= ':00';
+        }
+
+        // Only the main admin may move a complaint to another wilayah;
+        // an empty choice leaves the current wilayah untouched.
+        unset($validated['wilayah_id']);
+        if ($user->role !== 'sub_admin' && $request->filled('wilayah_id')) {
+            $selected = Wilayah::find($request->wilayah_id);
+            if ($selected) {
+                $validated['wilayah_id'] = $selected->id;
+                $validated['wilayah']    = $selected->nama_wilayah;
+            }
+        }
+
+        $aduan->update($validated);
+
+        return response()->json(['ok' => true, 'message' => 'Maklumat aduan berjaya dikemaskini.']);
+    }
+
     public function updateIctStatus(Request $request, $id)
     {
         $aduan = \App\Models\BorangAduanKerosakan::findOrFail($id);
