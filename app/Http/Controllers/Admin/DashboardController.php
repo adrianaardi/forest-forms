@@ -394,8 +394,8 @@ class DashboardController extends Controller
             'masa_aduan'           => 'nullable|date_format:H:i,H:i:s',
             'kategori_masalah'     => 'required|in:CPU,Monitor,Printer,Scanner,Perisian,Internet,lain',
             'masalah_lain'         => 'nullable|string|max:255',
-            'no_siri'              => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
-            'jenama'               => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
+            'no_siri'              => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',
+            'jenama'               => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',
             'keterangan_kerosakan' => 'nullable|string|max:5000',
         ], [
             'nama.required'          => 'Nama diperlukan.',
@@ -403,12 +403,12 @@ class DashboardController extends Controller
             'tarikh_aduan.required'  => 'Tarikh aduan diperlukan.',
             'tarikh_aduan.date'      => 'Tarikh aduan tidak sah.',
             'masa_aduan.date_format' => 'Masa aduan tidak sah.',
-            'no_siri.required_if'    => 'No. Siri diperlukan untuk aduan CPU.',
-            'jenama.required_if'     => 'Jenama diperlukan untuk aduan CPU.',
+            'no_siri.required_if'    => 'No. Siri diperlukan untuk aduan CPU dan Monitor.',
+            'jenama.required_if'     => 'Jenama diperlukan untuk aduan CPU dan Monitor.',
         ]);
 
-        // Serial number / brand only apply to CPU; "other problem" text only to Lain-lain
-        if ($validated['kategori_masalah'] !== 'CPU') {
+        // Serial number / brand only apply to CPU and Monitor; "other problem" text only to Lain-lain
+        if (!in_array($validated['kategori_masalah'], ['CPU', 'Monitor'], true)) {
             $validated['no_siri'] = null;
             $validated['jenama']  = null;
         }

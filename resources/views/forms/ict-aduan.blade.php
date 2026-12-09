@@ -141,8 +141,8 @@
                     </div>
                 </div>
 
-                <!-- CPU DETAILS (shown only when CPU is selected) -->
-                <div id="cpu-box" class="hidden-alt-box">
+                <!-- DEVICE DETAILS (shown only when CPU or Monitor is selected) -->
+                <div id="device-box" class="hidden-alt-box">
                     <div class="field-row">
                         <div class="field">
                             <label>No. Siri <span class="required-mark">*</span></label>
@@ -204,11 +204,11 @@ function toggleLain() {
     var v = document.getElementById('kategori').value;
     document.getElementById('lain-box').classList.toggle('is-visible', v === 'lain');
 
-    // CPU: show and require serial number + brand
-    var isCpu = v === 'CPU';
-    document.getElementById('cpu-box').classList.toggle('is-visible', isCpu);
-    document.getElementById('no_siri').required = isCpu;
-    document.getElementById('jenama').required = isCpu;
+    // CPU and Monitor: show and require serial number + brand
+    var needsDevice = v === 'CPU' || v === 'Monitor';
+    document.getElementById('device-box').classList.toggle('is-visible', needsDevice);
+    document.getElementById('no_siri').required = needsDevice;
+    document.getElementById('jenama').required = needsDevice;
 }
 
 function toggleBahagianLain() {

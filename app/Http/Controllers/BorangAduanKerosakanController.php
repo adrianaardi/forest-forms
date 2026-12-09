@@ -38,19 +38,19 @@ class BorangAduanKerosakanController extends Controller
             'emel'                 => 'nullable|string|max:255',
             'kategori_masalah'     => 'required|string',
             'masalah_lain'         => 'nullable|string|max:255',
-            'no_siri'              => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
-            'jenama'               => 'required_if:kategori_masalah,CPU|nullable|string|max:255',
+            'no_siri'              => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',
+            'jenama'               => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',
             'keterangan_kerosakan' => 'nullable|string',
 
             'attachments'          => 'nullable|array|max:5',
             'attachments.*'        => 'file|max:5120|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip',
         ], [
-            'no_siri.required_if' => 'No. Siri diperlukan untuk aduan CPU.',
-            'jenama.required_if'  => 'Jenama diperlukan untuk aduan CPU.',
+            'no_siri.required_if' => 'No. Siri diperlukan untuk aduan CPU dan Monitor.',
+            'jenama.required_if'  => 'Jenama diperlukan untuk aduan CPU dan Monitor.',
         ]);
 
-        // Serial number / brand only apply to CPU complaints
-        if ($validated['kategori_masalah'] !== 'CPU') {
+        // Serial number / brand only apply to CPU and Monitor complaints
+        if (!in_array($validated['kategori_masalah'], ['CPU', 'Monitor'], true)) {
             $validated['no_siri'] = null;
             $validated['jenama']  = null;
         }
