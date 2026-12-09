@@ -839,11 +839,12 @@ function cancelEdit() {
     editDirty = false;
 }
 
-// serial number / brand only matter for CPU, "other problem" only for Lain-lain
+// serial number / brand only matter for CPU and Monitor, "other problem" only for Lain-lain
 function syncEditCategory() {
     const k = document.getElementById('e-kategori').value;
-    document.getElementById('e-no_siri').disabled = k !== 'CPU';
-    document.getElementById('e-jenama').disabled = k !== 'CPU';
+    const hasDevice = k === 'CPU' || k === 'Monitor';
+    document.getElementById('e-no_siri').disabled = !hasDevice;
+    document.getElementById('e-jenama').disabled = !hasDevice;
     document.getElementById('e-lain').disabled = k !== 'lain';
 }
 
