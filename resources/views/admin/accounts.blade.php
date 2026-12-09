@@ -4,222 +4,386 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urus Akaun — Admin</title>
-<link rel="stylesheet" href="{{ asset('style.css') }}"> 
-   <link rel="icon" href="{{ asset('images/logo-icon.png')}}">
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <link rel="icon" href="{{ asset('images/logo-icon.png')}}">
+    <style>
+        /* Page-only styles. Same colours as the dashboard and complaint list. */
+        :root { --emerald: #0d3c26; --ink: #0f172a; --muted: #64748b; --line: #e8edf2; --soft: #f8fafc; }
+
+        .acc-page { display: flex; flex-direction: column; gap: 1rem; }
+        .acc-page > * { flex-shrink: 0; }
+        .acc-page * { box-sizing: border-box; }
+
+        /* Heading */
+        .acc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+        .acc-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+        .acc-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+        .acc-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap;
+            font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; min-height: 38px;
+            border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none;
+        }
+        .acc-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+        .acc-btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+        .acc-btn-primary:hover { background: #0d4f32; border-color: #0d4f32; color: #fff; }
+        .acc-btn-danger { color: #b42318; }
+        .acc-btn-danger:hover { border-color: #b42318; color: #b42318; background: #fef3f2; }
+        .acc-btn:focus-visible, .acc-input:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+        /* Messages */
+        .acc-alert {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            border: 1px solid; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+        }
+        .acc-alert-ok  { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .acc-alert-err { background: #fef3f2; border-color: #fecdca; color: #7a271a; }
+        .acc-alert button { background: none; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; padding: 0 4px; }
+
+        /* Table */
+        .acc-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+                    box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+        .acc-wrap { overflow-x: auto; }
+        .acc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .acc-table th {
+            text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+            color: var(--muted); background: var(--soft); padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap;
+        }
+        .acc-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: var(--ink); }
+        .acc-table tbody tr:last-child td { border-bottom: 0; }
+        .acc-table tbody tr:hover { background: #f8fbf9; }
+
+        .acc-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .acc-avatar {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            background: #e6f1ea; color: var(--emerald); font-weight: 700; font-size: 14px;
+        }
+        .acc-who strong { display: block; font-weight: 600; }
+        .acc-who span.acc-email { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .acc-you {
+            display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; color: #065f46;
+            background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 99px; padding: 1px 8px; vertical-align: middle;
+        }
+        .acc-role {
+            display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 11px;
+            border-radius: 99px; border: 1px solid; white-space: nowrap;
+        }
+        .acc-role-main { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .acc-role-sub  { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+        .acc-office-sm { display: none; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .acc-date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+        .acc-actions { display: flex; gap: 8px; justify-content: flex-end; }
+        .acc-actions form { margin: 0; }
+
+        /* Popups (add + edit) */
+        #addAccountModal .ticket-modal, #editAccountModal .ticket-modal { width: 94%; max-width: 560px; }
+        .acc-modal-body { padding: 1.5rem 1.75rem 1.75rem; display: flex; flex-direction: column; gap: 1.1rem; }
+        .acc-modal-body .acc-intro { margin: 0; font-size: 13px; color: var(--muted); }
+        .acc-field label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+                           color: var(--muted); margin-bottom: 0.4rem; }
+        .acc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+        .acc-input {
+            width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: #fff;
+            border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; min-height: 46px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .acc-input:hover { border-color: #94a3b8; }
+        .acc-input:focus, .acc-input:focus-visible { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(13,60,38,0.14); }
+        .acc-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+        .acc-errors { background: #fef3f2; border: 1px solid #fecdca; color: #7a271a; border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+        .acc-errors ul { margin: 6px 0 0 18px; padding: 0; }
+        .acc-modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 0.25rem; }
+        .acc-modal-actions .acc-btn-primary { min-width: 140px; }
+
+        @media (max-width: 700px) {
+            .acc-head h1 { font-size: 1.3rem; }
+            .acc-hide-sm { display: none; }
+            .acc-office-sm { display: block; }
+            .acc-table td, .acc-table th { padding-left: 12px; padding-right: 12px; }
+            .acc-actions { flex-direction: column; align-items: stretch; gap: 6px; }
+            .acc-avatar { display: none; }
+            .acc-row { grid-template-columns: 1fr; }
+            .acc-modal-body { padding: 1.1rem 1rem 1.25rem; }
+        }
+    </style>
 </head>
 <body>
 
 <x-header />
 
-
 <x-navbar :breadcrumbs="[['label' => 'Aduan ICT', 'url' => '/admin/ict-aduan'], ['label' => 'Urus Akaun']]" />
-<div class="pg-body">
 
+@php
+    $formKind = old('_form');                     // 'add' or 'edit' when a form came back with errors
+    $oldErrors = $errors->all();
+@endphp
+
+<div class="dashboard-body">
+<div class="acc-page">
+
+    {{-- Heading --}}
+    <div class="acc-head">
+        <div>
+            <h1>Urus Akaun</h1>
+            <p><strong>{{ $accounts->count() }}</strong> akaun berdaftar</p>
+        </div>
+        <button type="button" class="acc-btn acc-btn-primary" onclick="openAddAccount()">+ Tambah Akaun</button>
+    </div>
+
+    {{-- Messages --}}
     @if(session('success'))
-        <div class="alert alert-success" style="margin-bottom:1rem;">
-            {{ session('success') }}
+        <div class="acc-alert acc-alert-ok" role="status">
+            <span>{{ session('success') }}</span>
+            <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup">&times;</button>
         </div>
     @endif
 
     @if($errors->has('delete'))
-        <div class="alert alert-error" style="margin-bottom:1rem;">
-            {{ $errors->first('delete') }}
+        <div class="acc-alert acc-alert-err" role="alert">
+            <span>{{ $errors->first('delete') }}</span>
+            <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup">&times;</button>
         </div>
     @endif
 
-    {{-- Add account form --}}
-    <div class="form-card" style="margin-bottom: 1.5rem;">
-        <div class="form-card-header">
-            <h2>Tambah Akaun Baharu</h2>
-            <p>Cipta akaun admin baharu.</p>
-        </div>
-        <form method="POST" action="{{ route('admin.accounts.store') }}">
-            @csrf
-            <div class="form-section">
-                <div class="field">
-                    <label>Nama</label>
-                    <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama penuh" required>
-                    @error('name')
-                        <div style="color:#a32d2d; font-size:12px; margin-top:4px;">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="field">
-                    <label>Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" placeholder="aduan.wilayahname@sarawak.gov.my" required>
-                    @error('email')
-                        <div style="color:#a32d2d; font-size:12px; margin-top:4px;">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="field">
-                    <label>Pejabat</label>
-                    <select name="wilayah_id" required>
-                        <option value="">-- Pilih Pejabat --</option>
-                        @foreach($wilayahs as $wilayah)
-                            <option value="{{ $wilayah->id }}">
-                                {{ $wilayah->nama_wilayah }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="field-row">
-                    <div class="field">
-                        <label>Kata Laluan</label>
-                        <input type="password" name="password" placeholder="Minimum 8 aksara" required>
-                        @error('password')
-                            <div style="color:#a32d2d; font-size:12px; margin-top:4px;">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="field">
-                        <label>Sahkan Kata Laluan</label>
-                        <input type="password" name="password_confirmation" placeholder="Taip semula" required>
-                    </div>
-                </div>
-            </div>
-            <div class="form-footer">
-                <span></span>
-                <button type="submit" class="btn-submit">Tambah Akaun</button>
-            </div>
-        </form>
-    </div>
-
     {{-- Accounts list --}}
-    <div class="form-card">
-        <div class="form-card-header">
-            <h2>Senarai Akaun</h2>
-            <p>Semua akaun admin yang berdaftar.</p>
-        </div>
-            <table class="app-table" style="margin-bottom:0; border-radius:0; border:none;">
-                <tr>
-                    <th>Nama</th>
-                    <th>Email</th>
-                    <th>Pejabat</th>
-                    <th>Tarikh Daftar</th>
-                    <th>Tindakan</th>
-                </tr>
+    <div class="acc-card">
+        <div class="acc-wrap">
+            <table class="acc-table">
+                <thead>
+                    <tr>
+                        <th>Akaun</th>
+                        <th class="acc-hide-sm">Pejabat</th>
+                        <th class="acc-hide-sm">Peranan</th>
+                        <th class="acc-hide-sm">Tarikh Daftar</th>
+                        <th><span style="position:absolute;left:-9999px;">Tindakan</span></th>
+                    </tr>
+                </thead>
+                <tbody>
                 @foreach($accounts as $account)
-                <tr>
-                    <td>
-                        {{ $account->name }}
-                        @if($account->id === Auth::id())
-                            <span style="font-size:11px; color:#777;">(anda)</span>
-                        @endif
-                    </td>
-                    <td>{{ $account->email }}</td>
-                    <td>
-                        {{ $account->wilayah->nama_wilayah ?? '-' }}
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($account->created_at)->format('d/m/Y') }}</td>
-                    <td>
-                        <div class="table-actions">
-                            <button
-                                type="button"
-                                class="table-btn table-btn-info"
-                                onclick="openEditAccount(this)"
-                                data-id="{{ $account->id }}"
-                                data-name="{{ $account->name }}"
-                                data-email="{{ $account->email }}"
-                                data-wilayah-id="{{ $account->wilayah_id }}">
-                                Edit
-                            </button>
-
-                            @if($account->id !== Auth::id())
-                                <form method="POST" action="{{ route('admin.accounts.destroy', $account->id) }}" onsubmit="return confirm('Padam akaun {{ $account->name }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="table-btn table-btn-danger">Padam</button>
-                                </form>
+                    <tr>
+                        <td>
+                            <div class="acc-who">
+                                <span class="acc-avatar" aria-hidden="true">{{ strtoupper(mb_substr($account->name, 0, 1)) }}</span>
+                                <div>
+                                    <strong>{{ $account->name }}@if($account->id === Auth::id())<span class="acc-you">anda</span>@endif</strong>
+                                    <span class="acc-email">{{ $account->email }}</span>
+                                    <span class="acc-office-sm">{{ $account->wilayah->nama_wilayah ?? '-' }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="acc-hide-sm">{{ $account->wilayah->nama_wilayah ?? '-' }}</td>
+                        <td class="acc-hide-sm">
+                            @if($account->role === 'admin')
+                                <span class="acc-role acc-role-main">Admin Utama</span>
+                            @else
+                                <span class="acc-role acc-role-sub">Admin Wilayah</span>
                             @endif
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="acc-date acc-hide-sm">{{ \Carbon\Carbon::parse($account->created_at)->format('d/m/Y') }}</td>
+                        <td>
+                            <div class="acc-actions">
+                                <button
+                                    type="button"
+                                    class="acc-btn"
+                                    onclick="openEditAccount(this)"
+                                    data-id="{{ $account->id }}"
+                                    data-name="{{ $account->name }}"
+                                    data-email="{{ $account->email }}"
+                                    data-wilayah-id="{{ $account->wilayah_id }}">
+                                    Edit
+                                </button>
+
+                                @if($account->id !== Auth::id())
+                                    <form method="POST" action="{{ route('admin.accounts.destroy', $account->id) }}" onsubmit="return confirm('Padam akaun {{ $account->name }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="acc-btn acc-btn-danger">Padam</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
                 @endforeach
+                </tbody>
             </table>
         </div>
     </div>
 
 </div>
+</div>
 
 <x-footer />
 
-<div class="ticket-modal-overlay" id="editAccountModal" onclick="closeEditAccountOnOverlay(event)">
-    <div class="ticket-modal">
+{{-- Add account popup --}}
+<div class="ticket-modal-overlay" id="addAccountModal" onclick="closeOnOverlay(event, 'addAccountModal')">
+    <div class="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="addAccountTitle">
         <div class="ticket-modal-header">
-            <h3>Kemaskini Akaun</h3>
-            <button type="button" class="ticket-modal-close" onclick="closeEditAccount()">&times;</button>
+            <h3 id="addAccountTitle">Tambah Akaun Baharu</h3>
+            <button type="button" class="ticket-modal-close" onclick="closeModal('addAccountModal')" aria-label="Tutup">&times;</button>
         </div>
 
-        <div class="ticket-modal-body">
-            <form id="editAccountForm" method="POST">
-                @csrf
-                @method('PUT')
+        <form method="POST" action="{{ route('admin.accounts.store') }}" class="acc-modal-body">
+            @csrf
+            <input type="hidden" name="_form" value="add">
 
-                <div class="field">
-                    <label>Nama</label>
-                    <input type="text" name="name" id="editAccountName" required>
+            @if($formKind === 'add' && $oldErrors)
+                <div class="acc-errors" role="alert">
+                    <strong>Akaun belum ditambah:</strong>
+                    <ul>@foreach($oldErrors as $message)<li>{{ $message }}</li>@endforeach</ul>
                 </div>
+            @endif
 
-                <div class="field">
-                    <label>Email</label>
-                    <input type="email" name="email" id="editAccountEmail" required>
-                </div>
+            <p class="acc-intro">Cipta akaun admin wilayah baharu. Akaun ini hanya boleh melihat aduan pejabatnya sendiri.</p>
 
-                <div class="field">
-                    <label>Pejabat</label>
-                    <select name="wilayah_id" id="editAccountWilayah" required>
-                        <option value="">-- Pilih Pejabat --</option>
-                        @foreach($wilayahs as $wilayah)
-                            <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <div class="acc-field">
+                <label for="addName">Nama</label>
+                <input class="acc-input" type="text" id="addName" name="name" value="{{ $formKind === 'add' ? old('name') : '' }}" placeholder="Nama penuh" required>
+            </div>
 
-                <div class="field-row">
-                    <div class="field">
-                        <label>Kata Laluan Baharu (Opsyenal)</label>
-                        <input type="password" name="password" placeholder="Biarkan kosong jika tiada perubahan">
-                    </div>
-                    <div class="field">
-                        <label>Sahkan Kata Laluan</label>
-                        <input type="password" name="password_confirmation" placeholder="Taip semula jika ubah kata laluan">
-                    </div>
-                </div>
+            <div class="acc-field">
+                <label for="addEmail">Email</label>
+                <input class="acc-input" type="email" id="addEmail" name="email" value="{{ $formKind === 'add' ? old('email') : '' }}" placeholder="aduan.wilayahname@sarawak.gov.my" required>
+            </div>
 
-                <div class="form-footer">
-                    <button type="button" class="btn-back" onclick="closeEditAccount()">Batal</button>
-                    <button type="submit" class="btn-submit">Simpan</button>
+            <div class="acc-field">
+                <label for="addWilayah">Pejabat</label>
+                <select class="acc-input" id="addWilayah" name="wilayah_id" required>
+                    <option value="">-- Pilih Pejabat --</option>
+                    @foreach($wilayahs as $wilayah)
+                        <option value="{{ $wilayah->id }}" {{ $formKind === 'add' && (string) old('wilayah_id') === (string) $wilayah->id ? 'selected' : '' }}>{{ $wilayah->nama_wilayah }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="acc-row">
+                <div class="acc-field">
+                    <label for="addPassword">Kata Laluan</label>
+                    <input class="acc-input" type="password" id="addPassword" name="password" placeholder="Minimum 8 aksara" autocomplete="new-password" required>
                 </div>
-            </form>
+                <div class="acc-field">
+                    <label for="addPassword2">Sahkan Kata Laluan</label>
+                    <input class="acc-input" type="password" id="addPassword2" name="password_confirmation" placeholder="Taip semula" autocomplete="new-password" required>
+                </div>
+            </div>
+
+            <div class="acc-modal-actions">
+                <button type="button" class="acc-btn" onclick="closeModal('addAccountModal')">Batal</button>
+                <button type="submit" class="acc-btn acc-btn-primary">Tambah Akaun</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Edit account popup --}}
+<div class="ticket-modal-overlay" id="editAccountModal" onclick="closeOnOverlay(event, 'editAccountModal')">
+    <div class="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="editAccountTitle">
+        <div class="ticket-modal-header">
+            <h3 id="editAccountTitle">Kemaskini Akaun</h3>
+            <button type="button" class="ticket-modal-close" onclick="closeModal('editAccountModal')" aria-label="Tutup">&times;</button>
         </div>
+
+        <form id="editAccountForm" method="POST" class="acc-modal-body">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_form" value="edit">
+            <input type="hidden" name="_edit_id" id="editAccountId" value="">
+
+            @if($formKind === 'edit' && $oldErrors)
+                <div class="acc-errors" role="alert">
+                    <strong>Perubahan belum disimpan:</strong>
+                    <ul>@foreach($oldErrors as $message)<li>{{ $message }}</li>@endforeach</ul>
+                </div>
+            @endif
+
+            <div class="acc-field">
+                <label for="editAccountName">Nama</label>
+                <input class="acc-input" type="text" name="name" id="editAccountName" required>
+            </div>
+
+            <div class="acc-field">
+                <label for="editAccountEmail">Email</label>
+                <input class="acc-input" type="email" name="email" id="editAccountEmail" required>
+            </div>
+
+            <div class="acc-field">
+                <label for="editAccountWilayah">Pejabat</label>
+                <select class="acc-input" name="wilayah_id" id="editAccountWilayah" required>
+                    <option value="">-- Pilih Pejabat --</option>
+                    @foreach($wilayahs as $wilayah)
+                        <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="acc-row">
+                <div class="acc-field">
+                    <label for="editPassword">Kata Laluan Baharu</label>
+                    <input class="acc-input" type="password" id="editPassword" name="password" placeholder="Kosongkan jika tiada perubahan" autocomplete="new-password">
+                </div>
+                <div class="acc-field">
+                    <label for="editPassword2">Sahkan Kata Laluan</label>
+                    <input class="acc-input" type="password" id="editPassword2" name="password_confirmation" placeholder="Taip semula jika ditukar" autocomplete="new-password">
+                </div>
+            </div>
+
+            <div class="acc-modal-actions">
+                <button type="button" class="acc-btn" onclick="closeModal('editAccountModal')">Batal</button>
+                <button type="submit" class="acc-btn acc-btn-primary">Simpan</button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script>
+function openModal(id, focusId) {
+    document.getElementById(id).classList.add('active');
+    const el = document.getElementById(focusId);
+    if (el) setTimeout(() => el.focus(), 50);
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function closeOnOverlay(event, id) {
+    if (event.target === document.getElementById(id)) closeModal(id);
+}
+
+function openAddAccount() {
+    openModal('addAccountModal', 'addName');
+}
+
 function openEditAccount(button) {
-    const id = button.dataset.id;
-    const name = button.dataset.name || '';
-    const email = button.dataset.email || '';
-    const wilayahId = button.dataset.wilayahId || '';
+    const d = button.dataset;
 
-    document.getElementById('editAccountForm').action = `/admin/accounts/${id}`;
-    document.getElementById('editAccountName').value = name;
-    document.getElementById('editAccountEmail').value = email;
-    document.getElementById('editAccountWilayah').value = wilayahId;
+    document.getElementById('editAccountForm').action = `/admin/accounts/${d.id}`;
+    document.getElementById('editAccountId').value = d.id || '';
+    document.getElementById('editAccountName').value = d.name || '';
+    document.getElementById('editAccountEmail').value = d.email || '';
+    document.getElementById('editAccountWilayah').value = d.wilayahId || '';
+    document.getElementById('editPassword').value = '';
+    document.getElementById('editPassword2').value = '';
 
-    document.querySelector('#editAccountForm input[name="password"]').value = '';
-    document.querySelector('#editAccountForm input[name="password_confirmation"]').value = '';
-
-    document.getElementById('editAccountModal').classList.add('active');
+    openModal('editAccountModal', 'editAccountName');
 }
 
-function closeEditAccount() {
-    document.getElementById('editAccountModal').classList.remove('active');
-}
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    closeModal('addAccountModal');
+    closeModal('editAccountModal');
+});
 
-function closeEditAccountOnOverlay(event) {
-    if (event.target === document.getElementById('editAccountModal')) {
-        closeEditAccount();
-    }
-}
+// A form that came back with errors reopens, so nothing typed is lost
+@if($formKind === 'add' && $oldErrors)
+    openAddAccount();
+@elseif($formKind === 'edit' && $oldErrors)
+    openEditAccount({ dataset: {
+        id: @json(old('_edit_id')),
+        name: @json(old('name')),
+        email: @json(old('email')),
+        wilayahId: @json(old('wilayah_id'))
+    } });
+@endif
 </script>
 
 </body>
