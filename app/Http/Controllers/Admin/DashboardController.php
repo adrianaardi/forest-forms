@@ -303,20 +303,32 @@ class DashboardController extends Controller
             'selesai'
         ));
     }
-    public function dashboardMohon()
+    public function dashboardMohon(Request $request)
     {
         if (Auth::user()->email !== 'admin.mohon@sarawak.gov.my') abort(403);
 
-        // permohonan by month (last 3 months)
-        $months = collect(range(2, 0))->map(function($i) {
-            $month = \Carbon\Carbon::now()->subMonths($i);
-            return [
-                'label' => $month->translatedFormat('M Y'),
-                'count' => \App\Models\BorangMuatNaikBahan::whereYear('created_at', $month->year)
-                            ->whereMonth('created_at', $month->month)
-                            ->count(),
-            ];
-        });
+        // ── YEAR FILTER (Permohonan Mengikut Bulan; defaults to the current year) ──
+        $now         = \Carbon\Carbon::now();
+        $firstDate   = \App\Models\BorangMuatNaikBahan::min('created_at');
+        $firstYear   = $firstDate ? (int) \Carbon\Carbon::parse($firstDate)->year : $now->year;
+        $yearOptions = range($now->year, min($firstYear, $now->year)); // newest year first
+
+        $selectedYear = (int) $request->input('tahun', $now->year);
+        if (!in_array($selectedYear, $yearOptions, true)) {
+            $selectedYear = $now->year;
+        }
+
+        // permohonan by month: all 12 months of the selected year (0 when there are none)
+        $perMonth = \App\Models\BorangMuatNaikBahan::whereYear('created_at', $selectedYear)
+            ->selectRaw('MONTH(created_at) as m, count(*) as c')
+            ->groupBy('m')
+            ->pluck('c', 'm');
+
+        $monthLabels = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+        $months = collect(range(1, 12))->map(fn ($m) => [
+            'label' => $monthLabels[$m - 1],
+            'count' => (int) ($perMonth[$m] ?? 0),
+        ]);
 
         // jenis pengemaskinian
         $pengemaskinian = [
@@ -351,7 +363,8 @@ class DashboardController extends Controller
         $total = \App\Models\BorangMuatNaikBahan::count();
 
         return view('admin.dashboard-mohon', compact(
-            'months', 'pengemaskinian', 'byBahagian', 'status', 'kandungan', 'total'
+            'months', 'selectedYear', 'yearOptions',
+            'pengemaskinian', 'byBahagian', 'status', 'kandungan', 'total'
         ));
     }
     
