@@ -210,6 +210,8 @@
 <x-navbar :breadcrumbs="[['label' => 'Aduan ICT', 'url' => '/admin/ict-aduan'], ['label' => 'Senarai Aduan']]" />
 
 @php
+    // Only the main admin may edit complaint details from the popup
+    $canEditDetails = Auth::user()->email === 'admin.aduan@sarawak.gov.my';
     $listUrl = url('/admin/ict-aduan');
     // Keep search and wilayah when a status chip is clicked; drop the paging and the dashboard shortcuts
     $keep = request()->except(['status', 'belum', 'lewat', 'page']);
@@ -474,10 +476,12 @@
                 <span class="lst-mode edit-only">Mod sunting</span>
             </div>
             <div class="lst-modal-tools">
+                @if($canEditDetails)
                 <button type="button" class="lst-btn view-only" id="editBtn" onclick="startEdit()">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     Edit
                 </button>
+                @endif
                 <button class="ticket-modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
             </div>
         </div>

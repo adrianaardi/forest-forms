@@ -373,21 +373,15 @@ class DashboardController extends Controller
      */
     public function updateIctInfo(Request $request, $id)
     {
-        $user = Auth::user();
+        // Editing complaint details is reserved for the main admin account
+        // (the same account that manages other accounts).
+        abort_unless(
+            Auth::check() && Auth::user()->email === 'admin.aduan@sarawak.gov.my',
+            403,
+            'Hanya admin utama dibenarkan menyunting maklumat aduan.'
+        );
+
         $aduan = BorangAduanKerosakan::findOrFail($id);
-
-        // A regional (sub_admin) account may only edit complaints from its own wilayah,
-        // the same rule the complaint list already applies.
-        if ($user->role === 'sub_admin') {
-            $wilayah = Wilayah::find($user->wilayah_id);
-
-            if ($user->wilayah_id || $wilayah) {
-                $own = ($user->wilayah_id && (int) $aduan->wilayah_id === (int) $user->wilayah_id)
-                    || ($wilayah && $aduan->wilayah === $wilayah->nama_wilayah);
-
-                abort_unless($own, 403, 'Anda tidak dibenarkan mengemaskini aduan wilayah lain.');
-            }
-        }
 
         $validated = $request->validate([
             'nama'                 => 'required|string|max:255',
@@ -426,10 +420,9 @@ class DashboardController extends Controller
             $validated['masa_aduan'] .= ':00';
         }
 
-        // Only the main admin may move a complaint to another wilayah;
-        // an empty choice leaves the current wilayah untouched.
+        // An empty wilayah choice leaves the current wilayah untouched.
         unset($validated['wilayah_id']);
-        if ($user->role !== 'sub_admin' && $request->filled('wilayah_id')) {
+        if ($request->filled('wilayah_id')) {
             $selected = Wilayah::find($request->wilayah_id);
             if ($selected) {
                 $validated['wilayah_id'] = $selected->id;
