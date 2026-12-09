@@ -11,8 +11,22 @@ use Illuminate\Support\Facades\Hash;
 
 class AccountController extends Controller
 {
+    /** Only this account may manage other accounts (the same account that sees "Urus Akaun" in the menu). */
+    private const MAIN_ADMIN_EMAIL = 'admin.aduan@sarawak.gov.my';
+
+    private function mainAdminOnly(): void
+    {
+        abort_unless(
+            Auth::check() && Auth::user()->email === self::MAIN_ADMIN_EMAIL,
+            403,
+            'Hanya admin utama dibenarkan mengurus akaun.'
+        );
+    }
+
     public function index()
     {
+        $this->mainAdminOnly();
+
         $accounts = User::latest()->get();
         $wilayahs = \App\Models\Wilayah::all();
         return view('admin.accounts', compact('accounts','wilayahs'));
@@ -20,6 +34,8 @@ class AccountController extends Controller
 
     public function store(Request $request)
     {
+        $this->mainAdminOnly();
+
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
@@ -40,6 +56,8 @@ class AccountController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->mainAdminOnly();
+
         $account = User::findOrFail($id);
 
         $validated = $request->validate([
@@ -64,6 +82,8 @@ class AccountController extends Controller
 
     public function destroy($id)
     {
+        $this->mainAdminOnly();
+
         if ($id == Auth::id()) {
             return back()->withErrors(['delete' => 'Anda tidak boleh memadam akaun anda sendiri.']);
         }
