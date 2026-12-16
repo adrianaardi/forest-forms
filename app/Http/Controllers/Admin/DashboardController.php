@@ -405,7 +405,7 @@ class DashboardController extends Controller
             'emel'                 => 'nullable|email|max:255',
             'tarikh_aduan'         => 'required|date',
             'masa_aduan'           => 'nullable|date_format:H:i,H:i:s',
-            'kategori_masalah'     => 'required|in:CPU,Monitor,Printer,Scanner,Perisian,Internet,lain',
+            'kategori_masalah'     => 'required|in:CPU,Monitor,Printer,Scanner,Perisian,Internet,ERMS,lain',
             'masalah_lain'         => 'nullable|string|max:255',
             'no_siri'              => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',
             'jenama'               => 'required_if:kategori_masalah,CPU,Monitor|nullable|string|max:255',

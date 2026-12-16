@@ -235,7 +235,7 @@
     ];
     // Same colours as the dashboard's "Kategori Masalah" chart
     $catColor = ['CPU' => '#0d3c26', 'Monitor' => '#d99a1c', 'Printer' => '#2563eb', 'Scanner' => '#7c3aed',
-                 'Perisian' => '#db2777', 'Internet' => '#0d9488', 'lain' => '#64748b'];
+                 'Perisian' => '#db2777', 'Internet' => '#0d9488', 'ERMS' => '#ea580c', 'lain' => '#64748b'];
     $openStatuses = ['Belum Selesai', 'Dalam Tindakan', 'Tindakan Pembekal SAINS/Luar'];
 
     $hasFilter = request()->filled('search') || request()->filled('status') || request()->boolean('belum')
@@ -544,6 +544,7 @@
                             <option value="Scanner">Scanner</option>
                             <option value="Perisian">Perisian</option>
                             <option value="Internet">Internet</option>
+                            <option value="ERMS">ERMS</option>
                             <option value="lain">Lain-lain</option>
                         </select></div>
                     <div class="detail-field"><label for="e-lain">Masalah Lain-lain</label><p id="d-lain" class="view-only"></p>
