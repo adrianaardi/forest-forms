@@ -98,6 +98,9 @@ class BorangAduanKerosakanController extends Controller
 
         $complaint = BorangAduanKerosakan::create($validated);
 
+        // Tell the staff who watch this category (never blocks the submission)
+        \App\Support\IctNotifier::notify($complaint);
+
         BrevoMailer::send(
             $complaint->emel,
             $complaint->nama,
