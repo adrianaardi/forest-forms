@@ -133,6 +133,7 @@
                         <option value="Scanner" {{ old('kategori_masalah') == 'Scanner' ? 'selected' : '' }}>Scanner</option>
                         <option value="Perisian" {{ old('kategori_masalah') == 'Perisian' ? 'selected' : '' }}>Perisian</option>
                         <option value="Internet" {{ old('kategori_masalah') == 'Internet' ? 'selected' : '' }}>Internet</option>
+                        <option value="ERMS" {{ old('kategori_masalah') == 'ERMS' ? 'selected' : '' }}>ERMS</option>
                         <option value="lain" {{ old('kategori_masalah') == 'lain' ? 'selected' : '' }}>Lain-lain (Nyatakan)</option>
                     </select>
 

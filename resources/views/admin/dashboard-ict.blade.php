@@ -334,8 +334,8 @@ function statusColors(labels) {
     return labels.map((l, i) => statusColorMap[l] || basePalette[i % basePalette.length]);
 }
 
-/* Seven problem categories, seven clearly different colours */
-const knownCategories = ['CPU', 'Monitor', 'Printer', 'Scanner', 'Perisian', 'Internet', 'lain'];
+/* Eight problem categories, eight clearly different colours */
+const knownCategories = ['CPU', 'Monitor', 'Printer', 'Scanner', 'Perisian', 'Internet', 'ERMS', 'lain'];
 const categoryColors = {
     CPU:      '#0d3c26', // deep green
     Monitor:  '#d99a1c', // gold
@@ -343,6 +343,7 @@ const categoryColors = {
     Scanner:  '#7c3aed', // violet
     Perisian: '#db2777', // pink
     Internet: '#0d9488', // teal
+    ERMS:     '#ea580c', // orange
     lain:     '#64748b', // slate
 };
 const categoryLabel = key => key === 'lain' ? 'Lain-lain' : key;
