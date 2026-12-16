@@ -156,6 +156,7 @@
 
                 <div class="ticket-field">
                     <label>Status</label>
+                    @php $status = $result->status; @endphp
                     @if($type === 'kp')
                         @php
                             $statusLabel = 'Menunggu Supervisor';
@@ -176,7 +177,6 @@
                             }
                         @endphp
                         <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
-                    @php $status = $result->status; @endphp
                     @elseif(in_array($status, ['Belum Selesai', 'Pending']))
                         <span class="badge badge-pending">{{ $status }}</span>
                     @elseif(in_array($status, ['Dalam Tindakan', 'Dalam Semakan']))
