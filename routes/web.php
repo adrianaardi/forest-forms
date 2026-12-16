@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AktivitiController;
 use App\Http\Controllers\Admin\BahagianController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DisplayController;
+use App\Http\Controllers\Admin\IctNotificationController;
 use App\Http\Controllers\Admin\KelulusanController;
 use App\Http\Controllers\Admin\KursusAdminController;
 use App\Http\Controllers\Admin\NewsController;
@@ -195,6 +196,13 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Admin Account & Profile Management
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Notifikasi Aduan ICT (who is emailed for which kategori masalah)
+    Route::post('/accounts/notifikasi', [IctNotificationController::class, 'store'])->name('accounts.notifikasi.store');
+    Route::put('/accounts/notifikasi/{id}', [IctNotificationController::class, 'update'])->name('accounts.notifikasi.update');
+    Route::patch('/accounts/notifikasi/{id}/toggle', [IctNotificationController::class, 'toggle'])->name('accounts.notifikasi.toggle');
+    Route::post('/accounts/notifikasi/{id}/ujian', [IctNotificationController::class, 'test'])->name('accounts.notifikasi.test');
+    Route::delete('/accounts/notifikasi/{id}', [IctNotificationController::class, 'destroy'])->name('accounts.notifikasi.destroy');
 
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');

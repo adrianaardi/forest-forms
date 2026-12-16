@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 class AccountController extends Controller
 {
     /** Only this account may manage other accounts (the same account that sees "Urus Akaun" in the menu). */
-    private const MAIN_ADMIN_EMAIL = 'admin.aduan@sarawak.gov.my';
+    public const MAIN_ADMIN_EMAIL = 'admin.aduan@sarawak.gov.my';
 
     private function mainAdminOnly(): void
     {
@@ -29,7 +29,11 @@ class AccountController extends Controller
 
         $accounts = User::latest()->get();
         $wilayahs = \App\Models\Wilayah::all();
-        return view('admin.accounts', compact('accounts','wilayahs'));
+
+        $recipients      = \App\Models\IctNotificationRecipient::orderBy('nama')->get();
+        $kategoriOptions = \App\Models\IctNotificationRecipient::KATEGORI;
+
+        return view('admin.accounts', compact('accounts', 'wilayahs', 'recipients', 'kategoriOptions'));
     }
 
     public function store(Request $request)
