@@ -342,7 +342,8 @@
                         <th>Pengadu</th>
                         <th class="lst-hide-sm">Wilayah</th>
                         <th>Kategori</th>
-                        <th>Tarikh</th>
+                        <th>Tarikh Aduan</th>
+                        <th>Tarikh Tindakan</th>
                         <th>Status</th>
                         <th><span class="sr-only" style="position:absolute;left:-9999px;">Tindakan</span></th>
                     </tr>
@@ -376,6 +377,7 @@
                                 <small>{{ $days === 0 ? 'Hari ini' : $days . ' hari lalu' }}</small>
                             @endif
                         </td>
+                        <td class="lst-date">{{ $item->tarikh_tindakan ? \Carbon\Carbon::parse($item->tarikh_tindakan)->format('d/m/Y') : '-' }}</td>
                         <td><span class="lst-status {{ $stClass }}">{{ $stLabel }}</span></td>
                         <td>
                             <button class="lst-btn lst-view js-view"
@@ -410,7 +412,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="lst-empty">
+                        <td colspan="9" class="lst-empty">
                             <strong>Tiada aduan ditemui</strong>
                             @if($hasFilter)
                                 Cuba tukar atau buang tapisan. <a href="/admin/ict-aduan">Set semula</a>
@@ -601,6 +603,14 @@
                         </div>
                     </div>
 
+                    <!-- TARIKH TINDAKAN (every status, editable each time you take action) -->
+                    <div class="detail-row">
+                        <div class="field full-width-field">
+                            <label>Tarikh Tindakan</label>
+                            <input type="date" name="tarikh_tindakan">
+                        </div>
+                    </div>
+
                     <!-- PREVIOUS REMARKS -->
                     <div class="detail-field">
                         <label>Catatan Sebelumnya</label>
@@ -631,11 +641,6 @@
                         </div>
 
                         <div class="field-row">
-                            <div class="field">
-                                <label>Tarikh Tindakan</label>
-                                <input type="date" name="tarikh_tindakan">
-                            </div>
-
                             <div class="field">
                                 <label>Tarikh Selesai</label>
                                 <input type="date" name="tarikh_selesai">
@@ -694,6 +699,14 @@ var editDirty = false;
 function modalBox() { return document.querySelector('#modalOverlay .ticket-modal'); }
 function isEditing() { return modalBox().classList.contains('is-editing'); }
 
+// Today as YYYY-MM-DD in the admin's own timezone (default for a new Tarikh Tindakan)
+function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+}
+
 function openModalFromButton(btn) {
 
     currentId = btn.dataset.id;
@@ -725,7 +738,7 @@ function openModalFromButton(btn) {
 
     document.querySelector('input[name="nama_syarikat"]').value = btn.dataset.nama_syarikat || '';
     document.querySelector('input[name="no_tel_syarikat"]').value = btn.dataset.no_tel_syarikat || '';
-    document.querySelector('input[name="tarikh_tindakan"]').value = btn.dataset.tarikh_tindakan || '';
+    document.querySelector('input[name="tarikh_tindakan"]').value = btn.dataset.tarikh_tindakan || todayISO();
     document.querySelector('input[name="tarikh_selesai"]').value = btn.dataset.tarikh_selesai || '';
     document.querySelector('input[name="catatan_pembekal"]').value = btn.dataset.catatan_pembekal || '';
     document.querySelector('textarea[name="remarks"]').value = btn.dataset.remarks || '';
